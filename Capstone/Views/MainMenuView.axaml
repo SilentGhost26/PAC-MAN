@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:Capstone.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Capstone.Views.MainMenuView"
+             x:DataType="viewModels:MainMenuViewModel">
+    
+    <Grid ShowGridLines="True" Margin="1" RowDefinitions="2*,3*,1*">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Margin="0 20 0 20" FontSize="52">PAC - MAN</TextBlock>
+        </StackPanel>
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button FontSize="40" CornerRadius="5" Width="200" 
+                    HorizontalContentAlignment="Center"
+                    Command="{Binding OnPlay}" Content="Play"/>
+            <Button FontSize="40" CornerRadius="5" Width="200"
+                    HorizontalContentAlignment="Center"
+                    Command="{Binding OnSettings}" Content="Settings"/>
+            <Button FontSize="40" CornerRadius="5" Width="200"
+                    HorizontalContentAlignment="Center"
+                    Command="{Binding OnScores}" Content="Scores"/>
+
+        </StackPanel>
+        <StackPanel Grid.Row="2" HorizontalAlignment="Right" Margin="20">
+            <Button CornerRadius="5">
+                <PathIcon Data="{StaticResource SpeakerRegular}"></PathIcon>
+            </Button>
+        </StackPanel>
+                
+    </Grid>
+</UserControl>

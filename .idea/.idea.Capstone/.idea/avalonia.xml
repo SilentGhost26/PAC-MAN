@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AvaloniaProject">
+    <option name="projectPerEditor">
+      <map>
+        <entry key="Capstone/App.axaml" value="Capstone/Capstone.csproj" />
+        <entry key="Capstone/Assets/icons.axaml" value="Capstone/Capstone.csproj" />
+        <entry key="Capstone/Views/GameView.axaml" value="Capstone/Capstone.csproj" />
+        <entry key="Capstone/Views/HudView.axaml" value="Capstone/Capstone.csproj" />
+        <entry key="Capstone/Views/MainMenuView.axaml" value="Capstone/Capstone.csproj" />
+        <entry key="Capstone/Views/MainWindow.axaml" value="Capstone/Capstone.csproj" />
+        <entry key="Capstone/Views/SettingsView.axaml" value="Capstone/Capstone.csproj" />
+      </map>
+    </option>
+  </component>
+</project>
