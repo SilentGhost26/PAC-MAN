@@ -2,11 +2,11 @@ using System.Numerics;
 
 namespace Capstone.Models;
 
-public class Tile
+public abstract class Tile
 {
-    public Vector2 Pos;
-    public float Width;
-    public float Height;
+    public Vector2 Pos { get; private set; }
+    public float Width { get; }
+    public float Height { get; }
     
     public Vector2 CentralPos
     {
@@ -23,7 +23,7 @@ public class Tile
         }
     }
 
-    public Tile(Vector2 pos, float width, float height)
+    protected Tile(Vector2 pos, float width, float height)
     {
         Pos = pos;
         Width = width;

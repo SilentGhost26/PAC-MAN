@@ -1,17 +1,16 @@
 using System;
 using System.IO;
 using System.Numerics;
-
 using Capstone.Game.enums;
 using Capstone.Models;
 
-namespace Capstone.controllers;
+namespace Capstone.Game.services;
 
 public class MapLoader
 {
     public Tile?[,] Map;
-    public int Width;
-    public int Height;
+    public int Width = 16;
+    public int Height = 16;
     
     public Tile[,] LoadMap(string path)
     {

@@ -4,8 +4,8 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using Capstone.controllers;
 using Capstone.Game.enums;
+using Capstone.Game.services;
 using Capstone.Models;
 
 namespace Capstone.Views;
