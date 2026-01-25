@@ -1,8 +1,8 @@
 using System.Numerics;
 
-namespace Capstone.Models;
+namespace Capstone.Game.Models;
 
-public abstract class Tile
+public class Tile
 {
     public Vector2 Pos { get; private set; }
     public float Width { get; }
@@ -12,9 +12,10 @@ public abstract class Tile
     {
         get
         {
-            CentralPos = CentralPos with { X = Pos.X + Width / 2};
-            CentralPos = CentralPos with { Y = Pos.Y + Height / 2 };
-            return CentralPos;
+            Vector2 central = Pos;
+            central.X = Pos.X + Width / 2;
+            central.Y = Pos.Y + Height / 2;
+            return central;
         }
         set
         {

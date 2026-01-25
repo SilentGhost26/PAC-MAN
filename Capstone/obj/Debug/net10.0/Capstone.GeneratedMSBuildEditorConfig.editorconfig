@@ -32,9 +32,6 @@ build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 [/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Views/GameView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Views/HudView.axaml]
-build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
-
 [/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Views/MainMenuView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 

@@ -2,9 +2,60 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="550"
-             x:Class="Capstone.Views.GameView">
-    <Canvas Name="GameScene" Width="450">
+             xmlns:vm="clr-namespace:Capstone.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="Capstone.Views.GameView"
+             x:DataType="vm:GameViewModel">
+    
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:GameViewModel/>
+    </Design.DataContext>
+    
+    <Grid ShowGridLines="True" ColumnDefinitions="1*,3*,1*"
+          RowDefinitions="1*, 5*">
         
-    </Canvas>
+        <!-- Pause section -->
+        <StackPanel Margin="10"
+                    Grid.Row="0" Grid.Column="0">
+            <Button Command="{Binding OnPauseCommand}">
+                <PathIcon Data="{StaticResource LineHorizontal3Regular}"></PathIcon>
+            </Button>
+        </StackPanel>
+        
+        <!-- High Score section -->
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+            Grid.Row="0" Grid.Column="1">
+            <TextBlock FontSize="20" Text="High Score"/>
+            <TextBlock HorizontalAlignment="Center" Text="{Binding HighScore}"/>
+        </StackPanel>
+        
+        <!-- Score and lives section -->
+        <StackPanel HorizontalAlignment="Center"
+            Grid.Row="1" Grid.Column="2">
+            <TextBlock FontSize="20">Score</TextBlock>
+            <TextBlock HorizontalAlignment="Center" Text="{Binding Score}"/>
+            <TextBlock FontSize="20" Margin="0 20">Lives</TextBlock>
+        </StackPanel>
+        
+        <!-- GameView section -->
+        
+        <ItemsControl Grid.Row="1" Grid.Column="1" 
+                      ItemsSource="{Binding GameObjects}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Canvas Width="450">
+                        <Image Canvas.Top="{Binding Y}"
+                                   Canvas.Left="{Binding X}"
+                                   Source="{Binding Image}"
+                                   Width="{Binding Width}"
+                                   Height="{Binding Height}"/>
+                    </Canvas>
+                    
+                     
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
 </UserControl>

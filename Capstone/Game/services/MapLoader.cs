@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Numerics;
 using Capstone.Game.enums;
-using Capstone.Models;
+using Capstone.Game.Models;
 
 namespace Capstone.Game.services;
 
@@ -11,15 +11,21 @@ public class MapLoader
     public Tile?[,] Map;
     public int Width = 16;
     public int Height = 16;
+    private readonly string _dataPath = "Game/Files/Maps/";
+
+    public MapLoader(string path)
+    {
+        _dataPath += $"{path}.csv";
+    }
     
-    public Tile[,] LoadMap(string path)
+    public Tile[,] LoadMap()
     {
         Vector2 position = new Vector2();
         position.X = 0;
         position.Y = 0;
         try
         {
-            string[] lines = File.ReadAllLines(path);
+            string[] lines = File.ReadAllLines(_dataPath);
             string[] columns = lines[0].Split(",");
             
             

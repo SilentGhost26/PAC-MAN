@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Capstone.Models;
+namespace Capstone.Game.Models;
 
 public class RectCollider
 {

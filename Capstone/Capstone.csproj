@@ -31,9 +31,13 @@
       <None Update="Game\Files\Maps\Map1.csv">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
+      <None Update="Game\Files\levelData\level1.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Game\Entities\" />
+      <Folder Include="Game\Utils\" />
+      <Folder Include="Models\" />
     </ItemGroup>
 </Project>

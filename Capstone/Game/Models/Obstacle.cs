@@ -1,7 +1,7 @@
 using System.Numerics;
 using Capstone.Game.enums;
 
-namespace Capstone.Models;
+namespace Capstone.Game.Models;
 
 public class Obstacle : Tile
 {

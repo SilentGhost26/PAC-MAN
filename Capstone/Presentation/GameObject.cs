@@ -2,7 +2,7 @@ using System;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
-namespace Capstone.Models;
+namespace Capstone.Presentation;
 
 public class GameObject
 {
@@ -12,15 +12,12 @@ public class GameObject
     public float Height { get; set; }
     public Bitmap Image { get; set; }
 
-    public GameObject(float x, float y, float width, float height, string imagePath)
+    public GameObject(float x, float y, float width, float height, Bitmap image)
     {
         X = x;
         Y = y;
         Width = width;
         Height = height;
-        string path = $"avares://Capstone/Assets/{imagePath}.png";
-        
-        Uri resourceUri = new Uri(path);
-        Image = new Bitmap(AssetLoader.Open(resourceUri));
+        Image = image;
     }
 }
