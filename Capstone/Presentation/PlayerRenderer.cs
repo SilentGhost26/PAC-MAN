@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Capstone.Game.Models;
 
 namespace Capstone.Presentation;
@@ -8,13 +10,29 @@ public class PlayerRenderer
 {
     public GameObject Player { get; set; }
     private List<Bitmap> _frames;
+    private readonly DispatcherTimer _timer;
+    private int _frameCounter;
 
     public PlayerRenderer(Player player)
     {
         RenderFrames();
         Player = new GameObject(player.Pos.X, player.Pos.Y, player.Width, player.Height, _frames[0]);
+        _timer = new DispatcherTimer();
+        _timer.Interval = TimeSpan.FromMilliseconds(100);
+        _timer.Tick += UpdateFrame;
+        _frameCounter = 0;
     }
-    
+
+    private void UpdateFrame(object? sender, EventArgs e)
+    {
+        Player.Image = _frames[_frameCounter];
+        _frameCounter++;
+        if (_frameCounter >= 3)
+        {
+            _frameCounter = 0;
+        }
+    }
+
     private void RenderFrames()
     {
         _frames = new List<Bitmap>
@@ -23,5 +41,15 @@ public class PlayerRenderer
             ImageLoader.LoadImage("player/2.png"),
             ImageLoader.LoadImage("player/3.png")
         };
+    }
+
+    public void Update(Player player)
+    {
+        if (!_timer.IsEnabled)
+        {
+            _timer.Start();
+        }
+        Player.X = player.Pos.X;
+        Player.Y = player.Pos.Y;
     }
 }

@@ -38,6 +38,5 @@
 
     <ItemGroup>
       <Folder Include="Game\Utils\" />
-      <Folder Include="Models\" />
     </ItemGroup>
 </Project>

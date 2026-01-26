@@ -19,4 +19,42 @@ public class Player : Tile
         RowPos = row;
         ColPos = col;
     }
+
+    public void Move()
+    {
+        switch (Direction)
+        {
+            case Direction.Down:
+                Pos = Pos with { Y = Pos.Y + Speed };
+                break;
+            case Direction.Left:
+                Pos = Pos with { X = Pos.X - Speed };
+                break;
+            case Direction.Up:
+                Pos = Pos with { Y = Pos.Y - Speed };
+                break;
+            case Direction.Right:
+                Pos = Pos with { X = Pos.X + Speed };
+                break;
+        }
+    }
+
+    public void UpdateGridPosition()
+    {
+        switch (Direction)
+        {
+            case Direction.Down:
+                RowPos++;
+                break;
+            case Direction.Left:
+                ColPos--;
+                break;
+            case Direction.Up:
+                RowPos--;
+                break;
+            case Direction.Right:
+                ColPos++;
+                break;
+        }
+    }
 }

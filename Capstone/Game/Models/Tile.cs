@@ -4,7 +4,7 @@ namespace Capstone.Game.Models;
 
 public class Tile
 {
-    public Vector2 Pos { get; private set; }
+    public Vector2 Pos { get; set; }
     public float Width { get; }
     public float Height { get; }
     
