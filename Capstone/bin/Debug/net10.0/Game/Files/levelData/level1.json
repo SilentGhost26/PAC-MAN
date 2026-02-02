@@ -10,27 +10,31 @@
   [
     {
       "Name" : "blinky",
-      "Position": [1,2],
+      "Position": [11,14],
       "Direction" : "left",
-      "Size": [26,26]
+      "Size": [30,30],
+      "Speed" : 3
     },
     {
       "Name" : "pinky",
-      "Position" : [1,2],
+      "Position" : [14,14],
       "Direction" : "up",
-      "Size": [26,26]
+      "Size": [30,30],
+      "Speed" : 3
     },
     {
       "Name": "inky",
-      "Position": [2,4],
+      "Position": [14,16],
       "Direction" : "down",
-      "Size": [26,26]
+      "Size": [30,30],
+      "Speed" : 3
       },
       {
         "Name": "clyde",
-        "Position": [4,5],
+        "Position": [14,12],
         "Direction": "up",
-        "Size": [26,26]
+        "Size": [30,30],
+        "Speed" : 3
       }
   ]  
 }

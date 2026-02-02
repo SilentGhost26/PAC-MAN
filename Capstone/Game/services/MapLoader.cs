@@ -3,12 +3,13 @@ using System.IO;
 using System.Numerics;
 using Capstone.Game.enums;
 using Capstone.Game.Models;
+using Capstone.Game.Models.mapObjects;
 
 namespace Capstone.Game.services;
 
 public class MapLoader
 {
-    public Tile?[,] Map;
+    public MapObject?[,] Map;
     public int Width = 16;
     public int Height = 16;
     private readonly string _dataPath = "Game/Files/Maps/";
@@ -18,7 +19,7 @@ public class MapLoader
         _dataPath += $"{path}.csv";
     }
     
-    public Tile[,] LoadMap()
+    public MapObject[,] LoadMap()
     {
         Vector2 position = new Vector2();
         position.X = 0;
@@ -29,14 +30,14 @@ public class MapLoader
             string[] columns = lines[0].Split(",");
             
             
-            Map = new Tile[lines.Length, columns.Length];
+            Map = new MapObject[lines.Length, columns.Length];
             
             for (int i = 0; i < lines.Length; i++)
             {
                 string[] cols = lines[i].Split(",");
                 for (int j = 0; j < cols.Length; j++)
                 {
-                    Map[i, j] = MakeTile(cols[j], position);
+                    Map[i, j] = MakeMapObject(cols[j], position);
                     position.X += Width;
                 }
                 position.X = 0;
@@ -51,17 +52,19 @@ public class MapLoader
         return Map;
     }
 
-    private Tile? MakeTile(string value, Vector2 pos)
+    private MapObject? MakeMapObject(string value, Vector2 pos)
     {
+        Tile tile = new Tile(pos, Width, Height);
         return value switch
         {
-            "1" => new Obstacle(pos, Width, Height, WallType.Horizontal),
-            "2" => new Obstacle(pos, Width, Height, WallType.Vertical),
-            "3" => new Obstacle(pos, Width, Height, WallType.CTLeft),
-            "4" => new Obstacle(pos, Width, Height, WallType.CTRight),
-            "5" => new Obstacle(pos, Width, Height, WallType.CBLeft),
-            "6" => new Obstacle(pos, Width, Height, WallType.CBRight),
-            "0" => new Hall(pos, Width, Height),
+            "1" => new Obstacle(tile, WallType.Horizontal),
+            "2" => new Obstacle(tile, WallType.Vertical),
+            "3" => new Obstacle(tile, WallType.CTLeft),
+            "4" => new Obstacle(tile, WallType.CTRight),
+            "5" => new Obstacle(tile, WallType.CBLeft),
+            "6" => new Obstacle(tile, WallType.CBRight),
+            "8" => new Obstacle(tile, WallType.Door),
+            "0" => new Hall(tile),
             _ => null
         };
     }

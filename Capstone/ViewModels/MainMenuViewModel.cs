@@ -14,6 +14,7 @@ public partial class MainMenuViewModel : ViewModelBase
     }
 
     [ObservableProperty] private ViewModelBase _currentPage;
+    
     [RelayCommand]
     public void OnPlay()
     {

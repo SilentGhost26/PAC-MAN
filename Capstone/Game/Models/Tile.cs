@@ -24,7 +24,7 @@ public class Tile
         }
     }
 
-    protected Tile(Vector2 pos, float width, float height)
+    public Tile(Vector2 pos, float width, float height)
     {
         Pos = pos;
         Width = width;

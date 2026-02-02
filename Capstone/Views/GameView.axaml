@@ -6,16 +6,8 @@
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="Capstone.Views.GameView"
              x:DataType="vm:GameViewModel"
-             
-             Focusable="True" IsFocused="{Binding Focused}" FocusAdorner="{x:Null}">
-    
-    <UserControl.KeyBindings>
-        <KeyBinding Gesture="Up" Command="{Binding OnKeyPressed}" CommandParameter="{x:Static Key.Up}"/>
-        <KeyBinding Gesture="Down" Command="{Binding OnKeyPressed}" CommandParameter="{x:Static Key.Down}"/>
-        <KeyBinding Gesture="Left" Command="{Binding OnKeyPressed}" CommandParameter="{x:Static Key.Left}"/>
-        <KeyBinding Gesture="Right" Command="{Binding OnKeyPressed}" CommandParameter="{x:Static Key.Right}"/>
-        <KeyBinding Gesture="Escape" Command="{Binding OnKeyPressed}" CommandParameter="{x:Static Key.Escape}"/>
-    </UserControl.KeyBindings>
+             KeyDown="InputElement_OnKeyDown"
+             Focusable="True" FocusAdorner="{x:Null}">
     
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,

@@ -6,4 +6,5 @@ public class EnemyData
     public int[] Position { get; set; }
     public string Direction { get; set; }
     public int[] Size { get; set; }
+    public int Speed { get; set; }
 }

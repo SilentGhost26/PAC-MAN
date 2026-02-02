@@ -1,6 +1,6 @@
 namespace Capstone.Game.Models;
 
-public class Enemy
+public class ClydeGoal
 {
     
 }

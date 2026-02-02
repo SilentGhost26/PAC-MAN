@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Capstone.Game.Models;
+using Capstone.Game.Models.entity;
 
 namespace Capstone.Presentation;
 
@@ -16,7 +17,8 @@ public class PlayerRenderer
     public PlayerRenderer(Player player)
     {
         RenderFrames();
-        Player = new GameObject(player.Pos.X, player.Pos.Y, player.Width, player.Height, _frames[0]);
+        Tile tile = player.Tile;
+        Player = new GameObject(tile.Pos.X, tile.Pos.Y, tile.Width, tile.Height, _frames[0]);
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(100);
         _timer.Tick += UpdateFrame;
@@ -49,7 +51,9 @@ public class PlayerRenderer
         {
             _timer.Start();
         }
-        Player.X = player.Pos.X;
-        Player.Y = player.Pos.Y;
+
+        Tile tile = player.Tile;
+        Player.X = tile.Pos.X;
+        Player.Y = tile.Pos.Y;
     }
 }

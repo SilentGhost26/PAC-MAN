@@ -7,5 +7,6 @@ public enum WallType
     CBRight,
     CBLeft,
     CTRight,
-    CTLeft
+    CTLeft,
+    Door
 }

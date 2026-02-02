@@ -14,6 +14,6 @@ public partial class GameView : UserControl
 
     private void InputElement_OnKeyDown(object? sender, KeyEventArgs e)
     {
-        ((GameViewModel)this.DataContext).OnKeyPressed(e.Key);
+        ((GameViewModel)DataContext).OnKeyPressed(e.Key);
     }
 }
