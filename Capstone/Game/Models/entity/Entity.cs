@@ -12,9 +12,16 @@ public abstract class Entity : ICollidable
     public int Speed { get; protected set; }
     public int RowPos { get; set; }
     public int ColPos { get; set; }
-    protected MapObject[,] _map; 
+    protected MapObject[,]? Map;
 
-    public abstract void Update();
+    protected Entity(MapObject[,] map, int[] initialPos, Direction direction, int speed)
+    {
+        Map = map; 
+        RowPos = initialPos[0];
+        ColPos = initialPos[1];
+        Direction = direction;
+        Speed = speed;
+    }
     
     protected virtual void UpdateGridPosition()
     {
@@ -35,34 +42,44 @@ public abstract class Entity : ICollidable
         }
     }
     
+    public virtual void Update()
+    {
+        LoadPendingDirection();
+        if (!EvaluateObstacleCollision())
+        {
+            Move();
+        }
+        EvaluateGridPosition();
+    }
+    
     protected virtual void EvaluateGridPosition()
     {
         MapObject nextPosition;
         switch (Direction)
         {
             case Direction.Down:
-                nextPosition = _map[RowPos + 1, ColPos];
+                nextPosition = Map[RowPos + 1, ColPos];
                 if (Tile.CentralPos.Y >= nextPosition.Tile.Pos.Y)
                 {
                     UpdateGridPosition();
                 }
                 break;
             case Direction.Left:
-                nextPosition = _map[RowPos, ColPos - 1];
+                nextPosition = Map[RowPos, ColPos - 1];
                 if (Tile.CentralPos.X <= nextPosition.Tile.Pos.X + nextPosition.Tile.Width)
                 {
                     UpdateGridPosition();
                 }
                 break;
             case Direction.Up:
-                nextPosition = _map[RowPos - 1, ColPos];
+                nextPosition = Map[RowPos - 1, ColPos];
                 if (Tile.CentralPos.Y <= nextPosition.Tile.Pos.Y + nextPosition.Tile.Height)
                 {
                     UpdateGridPosition();
                 }
                 break;
             case Direction.Right:
-                nextPosition = _map[RowPos, ColPos + 1];
+                nextPosition = Map[RowPos, ColPos + 1];
                 if (Tile.CentralPos.X >= nextPosition.Tile.Pos.X)
                 {
                     UpdateGridPosition();
@@ -89,77 +106,124 @@ public abstract class Entity : ICollidable
                 break;
         }
     }
+
+    /**
+     * Verify if the relative position is inside the limits
+     * row : Relative movement in the rows
+     * col : Relative movement int the columns
+     * return : If it's inside the limits return true, else return false
+     */
+    public virtual bool VerifyLimits(int row, int col)
+    {
+        if (RowPos + row >= 0 && RowPos + row < Map.GetLength(0) && ColPos + col >= 0 &&
+            ColPos + col < Map.GetLength(1))
+        {
+            if (Map?[RowPos + row, ColPos + col] is null)
+            {
+                return false;
+            }
+
+            return true;
+        }
+        return false;
+    }
     
     protected virtual bool EvaluateObstacleOfPosition(int movRow, int movCol)
     {
-        if (RowPos + movRow < 0 || RowPos + movRow >= _map.GetLength(0) || ColPos + movCol < 0 || ColPos + movCol >= _map.GetLength(1))
+        if (!VerifyLimits(movRow, movCol))
         {
             return true;
         }
         int row = RowPos + movRow;
         int col = ColPos + movCol;
-        return _map[row, col] is Obstacle;
+        return Map[row, col] is Obstacle;
     }
     
     protected virtual void ChangeDirection(int movRow, int movCol)
     {
-        if (!EvaluateObstacleOfPosition(movRow, movCol) && Direction != PendingDirection)
+        if (PendingDirection == Direction)
+        {
+            PendingDirection = Direction.None;
+            return;
+        }
+        int row = RowPos;
+        int col = ColPos;
+        if (!EvaluateObstacleOfPosition(movRow, movCol))
         {
             Direction = PendingDirection;
             PendingDirection = Direction.None;
-
-            int row = RowPos;
-            int col = ColPos;
-
+            
             switch (Direction)
             {
                 case Direction.Down:
                 case Direction.Up:
-                    float xPosition = _map[row, col].Tile.CentralPos.X;
+                    float xPosition = Map[row, col].Tile.CentralPos.X;
                     Tile.CentralPos = Tile.CentralPos with { X = xPosition };
                     break;
                 case Direction.Left:
                 case Direction.Right:
-                    float yPosition = _map[row, col].Tile.CentralPos.Y;
+                    float yPosition = Map[row, col].Tile.CentralPos.Y;
                     Tile.CentralPos = Tile.CentralPos with { Y = yPosition };
                     break;
             }
         }
+        
     }
-    protected virtual void EvaluateObstacleCollision()
+    protected virtual bool EvaluateObstacleCollision()
     {
         int row = RowPos;
         int col = ColPos;
         switch (Direction)
         {
             case Direction.Down:
-                if (EvaluateObstacleOfPosition(1, 0) && Tile.CentralPos.Y >= _map[row, col].Tile.CentralPos.Y)
+                if (EvaluateObstacleOfPosition(1, 0) && Tile.CentralPos.Y >= Map[row, col].Tile.CentralPos.Y)
                 {
-                    Tile.CentralPos = _map[row, col].Tile.CentralPos;
-                    Direction = Direction.None;
+                    Tile.CentralPos = Map[row, col].Tile.CentralPos;
+                    return true;
                 }
                 break;
                 
             case Direction.Left:
-                if (EvaluateObstacleOfPosition(0, -1) && Tile.CentralPos.X <= _map[row, col].Tile.CentralPos.X)
+                if (EvaluateObstacleOfPosition(0, -1) && Tile.CentralPos.X <= Map[row, col].Tile.CentralPos.X)
                 {
-                    Tile.CentralPos = _map[row, col].Tile.CentralPos;
-                    Direction = Direction.None;
+                    Tile.CentralPos = Map[row, col].Tile.CentralPos;
+                    return true;
                 }
                 break;
             case Direction.Up:
-                if (EvaluateObstacleOfPosition(-1, 0) && Tile.CentralPos.Y <= _map[row, col].Tile.CentralPos.Y)
+                if (EvaluateObstacleOfPosition(-1, 0) && Tile.CentralPos.Y <= Map[row, col].Tile.CentralPos.Y)
                 {
-                    Tile.CentralPos = _map[row, col].Tile.CentralPos;
-                    Direction = Direction.None;
+                    Tile.CentralPos = Map[row, col].Tile.CentralPos;
+                    return true;
                 }
                 break;
             case Direction.Right:
-                if (EvaluateObstacleOfPosition(0, 1) && Tile.CentralPos.X >= _map[row, col].Tile.CentralPos.X)
+                if (EvaluateObstacleOfPosition(0, 1) && Tile.CentralPos.X >= Map[row, col].Tile.CentralPos.X)
                 {
-                    Tile.CentralPos = _map[row, col].Tile.CentralPos;
-                    Direction = Direction.None;
+                    Tile.CentralPos = Map[row, col].Tile.CentralPos;
+                    return true;
                 }
+                break;
+        }
+
+        return false;
+    }
+    
+    public void Move()
+    {
+        switch (Direction)
+        {
+            case Direction.Down:
+                Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y + Speed };
+                break;
+            case Direction.Left:
+                Tile.Pos = Tile.Pos with { X = Tile.Pos.X - Speed };
+                break;
+            case Direction.Up:
+                Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y - Speed };
+                break;
+            case Direction.Right:
+                Tile.Pos = Tile.Pos with { X = Tile.Pos.X + Speed };
                 break;
         }
     }

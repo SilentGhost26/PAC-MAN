@@ -17,21 +17,21 @@
     },
     {
       "Name" : "pinky",
-      "Position" : [14,14],
+      "Position" : [1,1],
       "Direction" : "up",
       "Size": [30,30],
       "Speed" : 3
     },
     {
       "Name": "inky",
-      "Position": [14,16],
+      "Position": [1,6],
       "Direction" : "down",
       "Size": [30,30],
       "Speed" : 3
       },
       {
         "Name": "clyde",
-        "Position": [14,12],
+        "Position": [1,4],
         "Direction": "up",
         "Size": [30,30],
         "Speed" : 3

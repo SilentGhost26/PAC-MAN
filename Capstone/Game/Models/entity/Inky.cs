@@ -1,0 +1,26 @@
+using System.Numerics;
+using Capstone.Game.Data;
+using Capstone.Game.Models.mapObjects;
+using Capstone.Game.Utils;
+
+namespace Capstone.Game.Models.entity;
+
+public class Inky : Enemy
+{
+    public Inky(MapObject[,] map, EnemyData data) : base(map, data)
+    {
+    }
+
+    public override void EvaluateGoal(GameContext context)
+    {
+        Vector2 playerPos = context.Player.Tile.CentralPos;
+        Vector2 blinkyPos = context.Blinky.Tile.CentralPos;
+
+        float xPos = blinkyPos.X - playerPos.X;
+        float yPos = blinkyPos.Y - playerPos.Y;
+
+        Vector2 goal = new Vector2(playerPos.X - xPos, playerPos.Y - yPos);
+
+        PendingDirection = Goal.ProcessGoal(Direction, PendingDirection, goal, EvaluateObstacleOfPosition);
+    }
+}

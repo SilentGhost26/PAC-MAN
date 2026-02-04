@@ -11,45 +11,13 @@ public class Player : Entity
     public int Lives { get; set; }
     private readonly int[] _spawnPosition;
 
-    public Player(MapObject[,] map, PlayerData data)
+    public Player(MapObject[,] map, PlayerData data) : base(map, data.Position, Direction.Left, data.Speed)
     {
-        _map = map;
-        RowPos = data.Position[0];
-        ColPos = data.Position[1];
-        Vector2 playerPos = _map[RowPos, ColPos].Tile.CentralPos;
-        Tile =  new Tile(playerPos, data.Size[0], data.Size[1]);;
-        Direction = Direction.Left;
+        Vector2 playerPos = Map[RowPos, ColPos].Tile.CentralPos;
+        Tile =  new Tile(playerPos, data.Size[0], data.Size[1]);
         Lives = data.Lives;
-        Speed = data.Speed;
         Tile.CentralPos = playerPos;
         _spawnPosition = data.Position;
-    }
-
-    public override void Update()
-    {
-        LoadPendingDirection();
-        EvaluateObstacleCollision();
-        Move();
-        EvaluateGridPosition();
-    }
-
-    public void Move()
-    {
-        switch (Direction)
-        {
-            case Direction.Down:
-                Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y + Speed };
-                break;
-            case Direction.Left:
-                Tile.Pos = Tile.Pos with { X = Tile.Pos.X - Speed };
-                break;
-            case Direction.Up:
-                Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y - Speed };
-                break;
-            case Direction.Right:
-                Tile.Pos = Tile.Pos with { X = Tile.Pos.X + Speed };
-                break;
-        }
     }
 
     public void Reset()

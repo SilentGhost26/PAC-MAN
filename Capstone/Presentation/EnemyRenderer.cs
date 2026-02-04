@@ -13,22 +13,24 @@ public class EnemyRenderer
     private List<Bitmap> _frames;
     private readonly DispatcherTimer _timer;
     private int _frameCounter;
-
+    private readonly string Path = "phantoms/";
     public EnemyRenderer(Enemy enemy)
     {
-        RenderFrames();
-        Enemy = new GameObject(enemy.Tile.Pos.X, enemy.Tile.Pos.Y, enemy.Tile.Width, enemy.Tile.Height, _frames[0]);
+        
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(100);
         _timer.Tick += UpdateFrame;
         _frameCounter = 0;
+        Path += enemy.Name;
+        RenderFrames();
+        Enemy = new GameObject(enemy.Tile.Pos.X, enemy.Tile.Pos.Y, enemy.Tile.Width, enemy.Tile.Height, _frames[0]);
     }
 
     private void UpdateFrame(object? sender, EventArgs e)
     {
         Enemy.Image = _frames[_frameCounter];
         _frameCounter++;
-        if (_frameCounter >= 3)
+        if (_frameCounter >= 2)
         {
             _frameCounter = 0;
         }
@@ -38,9 +40,8 @@ public class EnemyRenderer
     {
         _frames = new List<Bitmap>
         {
-            ImageLoader.LoadImage("phantoms/blinky/1.png"),
-            ImageLoader.LoadImage("phantoms/blinky/2.png"),
-            // ImageLoader.LoadImage("phantoms/blinky/3.png")
+            ImageLoader.LoadImage($"{Path}/1.png"),
+            ImageLoader.LoadImage($"{Path}/2.png"),
         };
     }
 

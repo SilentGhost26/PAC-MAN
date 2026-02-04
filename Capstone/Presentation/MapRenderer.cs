@@ -24,16 +24,6 @@ public class MapRenderer
                     float height = tile.Height;
                     map.Add(new GameObject(x, y, width, height, ImageLoader.LoadImage($"obstacles/{obstacle.Type}.png")));
                 }
-                
-                //This is only for the previewer
-                // if (mapObject != null)
-                // {
-                //     float x = mapObject.Pos.X;
-                //     float y = mapObject.Pos.Y;
-                //     float width = mapObject.Width;
-                //     float height = mapObject.Height;
-                //     map.Add(new GameObject(x, y, width, height, ImageLoader.LoadImage($"obstacles/Vertical.png")));
-                // }
             }
         }
 

@@ -53,8 +53,6 @@
                                    Width="{Binding Width}"
                                    Height="{Binding Height}"/>
                     </Canvas>
-                    
-                     
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

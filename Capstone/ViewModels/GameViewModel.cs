@@ -1,12 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Capstone.Game.Data;
 using Capstone.Game.enums;
 using Capstone.Game.Models;
 using Capstone.Game.Models.entity;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.services;
+using Capstone.Game.Utils;
 using Capstone.Presentation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,17 +23,18 @@ public partial class GameViewModel : ViewModelBase
     private readonly DispatcherTimer _timer;
     private readonly MapRenderer _mapRenderer;
     private readonly LevelLoader _levelLoader;
-    // private readonly PlayerHandler _playerHandler;
     private readonly PlayerRenderer _playerRenderer;
-
+    private GameContext _gameContext;
+    
     private Player _player;
-
     private Enemy _blinky;
-    // private readonly EnemyHandler _enemyHandler;
+    private Enemy _pinky;
+    private Enemy _inky;
+    private Enemy _clyde;
     private readonly EnemyRenderer _blinkyRenderer;
-    // private readonly EnemyRenderer _pinkyRenderer;
-    // private readonly EnemyRenderer _inkyRenderer;
-    // private readonly EnemyRenderer _clydeRenderer;
+    private readonly EnemyRenderer _pinkyRenderer;
+    private readonly EnemyRenderer _inkyRenderer;
+    private readonly EnemyRenderer _clydeRenderer;
 
     public ObservableCollection<GameObject> GameObjects { get; set; }
 
@@ -44,35 +48,49 @@ public partial class GameViewModel : ViewModelBase
         GameObjects = new ObservableCollection<GameObject>(_mapRenderer.RenderMap(map));
         _player = new Player(map, _levelLoader.LevelData.Player);
         _blinky = new Blinky(map, _levelLoader.LevelData.Enemies[0]);
-        // _playerHandler = new PlayerHandler(map, _levelLoader.LevelData.Player);
+        _pinky = new Pinky(map, _levelLoader.LevelData.Enemies[1]);
+        _inky = new Inky(map, _levelLoader.LevelData.Enemies[2]);
+        _clyde = new Clyde(map, _levelLoader.LevelData.Enemies[3]);
+        InitializeGameContext();
         _playerRenderer = new PlayerRenderer(_player);
-       
-        // _enemyHandler = new EnemyHandler(map, _levelLoader.LevelData.Enemies);
+        
         _blinkyRenderer = new EnemyRenderer(_blinky);
-        // _pinkyRenderer = new EnemyRenderer(_enemyHandler.Enemies[1]);
-        // _inkyRenderer = new EnemyRenderer(_enemyHandler.Enemies[2]);
-        // _clydeRenderer = new EnemyRenderer(_enemyHandler.Enemies[3]);
-        //
+        _pinkyRenderer = new EnemyRenderer(_pinky);
+        _inkyRenderer = new EnemyRenderer(_inky);
+        _clydeRenderer = new EnemyRenderer(_clyde);
         GameObjects.Add(_playerRenderer.Player);
         GameObjects.Add(_blinkyRenderer.Enemy);
-        // GameObjects.Add(_pinkyRenderer.Enemy);
-        // GameObjects.Add(_inkyRenderer.Enemy);
-        // GameObjects.Add(_clydeRenderer.Enemy);
+        GameObjects.Add(_pinkyRenderer.Enemy);
+        GameObjects.Add(_inkyRenderer.Enemy);
+        GameObjects.Add(_clydeRenderer.Enemy);
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(42);
         _timer.Tick += TimerTick;
         
     }
 
+    private void InitializeGameContext()
+    {
+        _gameContext = new GameContext(_player, _blinky, _inky, _pinky, _clyde);
+    }
+    
     private void TimerTick(object sender, EventArgs e)
     {
        _player.Update();
-       _blinky.EvaluateGoal(_player);
+       _blinky.EvaluateGoal(_gameContext);
+       _pinky.EvaluateGoal(_gameContext);
+       _inky.EvaluateGoal(_gameContext);
+       _clyde.EvaluateGoal(_gameContext);
        _blinky.Update();
-        // _playerHandler.Update();
-        // _playerHandler.Player.Move();
+       _pinky.Update();
+       _inky.Update();
+       _clyde.Update();
+       
         _playerRenderer.Update(_player);
         _blinkyRenderer.Update(_blinky);
+        _pinkyRenderer.Update(_pinky);
+        _inkyRenderer.Update(_inky);
+        _clydeRenderer.Update(_clyde);
     }
     
     [RelayCommand]
@@ -117,6 +135,5 @@ public partial class GameViewModel : ViewModelBase
                 break;
         }
     }
-    
     
 }
