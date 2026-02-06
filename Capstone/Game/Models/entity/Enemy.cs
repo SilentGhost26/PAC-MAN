@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Capstone.Game.Data;
 using Capstone.Game.enums;
 using Capstone.Game.Models.goal;
@@ -22,13 +23,18 @@ public abstract class Enemy : Entity
         Vector2 enemyPos = Map[RowPos, ColPos].Tile.CentralPos;
         Tile = new Tile(new Vector2(), data.Size[0], data.Size[1]);
         Tile.CentralPos = enemyPos;
-        Goal = new BlinkyGoal(Tile, 32, 32, GetReverseDirection(Direction));
+        Goal = new GoalManager(Tile, 32, 32, GetReverseDirection(Direction));
         Tile.CentralPos = Tile.CentralPos with { X = Map[RowPos, ColPos].Tile.Pos.X };
         Name = data.Name;
         
     }
 
     public abstract void EvaluateGoal(GameContext context);
+
+    public bool CollidesWith(ICollidable collidable)
+    {
+        return GetBounds().Intersects(collidable.GetBounds());
+    }
 
     protected Direction GetReverseDirection(Direction direction)
     {
@@ -72,5 +78,16 @@ public abstract class Enemy : Entity
                     break;
             }
         }
+    }
+
+    public void Reset()
+    {
+        RowPos = _spawnPosition[0];
+        ColPos = _spawnPosition[1];
+        Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos with{X = Map[RowPos, ColPos].Tile.Pos.X };
+        IsDead = false;
+        IsScared = false;
+        Direction = Direction.Left;
+        PendingDirection = Direction.None;
     }
 }

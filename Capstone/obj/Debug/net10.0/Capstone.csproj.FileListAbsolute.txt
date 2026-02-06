@@ -1,4 +1,6 @@
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/bin/Debug/net10.0/Capstone
+/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/bin/Debug/net10.0/Game/Files/levelData/level1.json
+/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/bin/Debug/net10.0/Game/Files/Maps/Map1.csv
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/bin/Debug/net10.0/Capstone.deps.json
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/bin/Debug/net10.0/Capstone.runtimeconfig.json
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/bin/Debug/net10.0/Capstone.dll
@@ -66,12 +68,10 @@
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.AssemblyInfoInputs.cache
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.AssemblyInfo.cs
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.csproj.CoreCompileInputs.cache
+/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.sourcelink.json
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.csproj.Up2Date
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.dll
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/refint/Capstone.dll
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.pdb
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.genruntimeconfig.cache
 /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/ref/Capstone.dll
-/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/bin/Debug/net10.0/Game/Files/Maps/Map1.csv
-/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/Debug/net10.0/Capstone.sourcelink.json
-/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/bin/Debug/net10.0/Game/Files/levelData/level1.json

@@ -24,16 +24,13 @@ public class EnemyHandler
     {
         foreach (var enemyData in data)
         {
-            int rowPos = enemyData.Position[0];
-            int colPos = enemyData.Position[1];
-            Vector2 enemyPos = _map[rowPos, colPos].Tile.CentralPos;
-            // Enemy enemy = new Enemy(enemyData.Size[0], enemyData.Size[1]);
-            // enemy.Tile.CentralPos = enemyPos;
-            // enemy.Tile.CentralPos = enemy.Tile.CentralPos with { X = _map[rowPos, colPos].Tile.Pos.X };
-            // Enemies.Add(enemy);
+            switch (enemyData.Name)
+            {
+                case "blinky" : Enemies.Add(new Blinky(_map, enemyData)); break;
+                case "pinky" : Enemies.Add(new Pinky(_map, enemyData)); break;
+                case "inky" : Enemies.Add(new Inky(_map, enemyData)); break;
+                case "clyde" : Enemies.Add(new Clyde(_map, enemyData)); break;
+            }
         }
-        
-        
-        
     }
 }

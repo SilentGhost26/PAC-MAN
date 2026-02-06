@@ -1,11 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using Avalonia.Input;
 using Avalonia.Threading;
-using Capstone.Game.Data;
 using Capstone.Game.enums;
-using Capstone.Game.Models;
 using Capstone.Game.Models.entity;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.services;
@@ -18,11 +16,12 @@ namespace Capstone.ViewModels;
 
 public partial class GameViewModel : ViewModelBase
 {
-    [ObservableProperty] private string _score;
+    [ObservableProperty] private int _score;
     [ObservableProperty] private string _highScore;
     private readonly DispatcherTimer _timer;
     private readonly MapRenderer _mapRenderer;
     private readonly LevelLoader _levelLoader;
+    private readonly PointsLoader _pointsLoader;
     private readonly PlayerRenderer _playerRenderer;
     private GameContext _gameContext;
     
@@ -37,6 +36,7 @@ public partial class GameViewModel : ViewModelBase
     private readonly EnemyRenderer _clydeRenderer;
 
     public ObservableCollection<GameObject> GameObjects { get; set; }
+    public ObservableCollection<PointRender> Points { get; set; }
 
     public GameViewModel()
     {
@@ -44,13 +44,17 @@ public partial class GameViewModel : ViewModelBase
         var mapLoader = new MapLoader("Map1");
         _levelLoader = new LevelLoader("level1");
         MapObject[,] map = mapLoader.LoadMap();
+        _pointsLoader = new PointsLoader(_levelLoader.LevelData.Points);
+        Score = 0;
         _mapRenderer = new MapRenderer();
         GameObjects = new ObservableCollection<GameObject>(_mapRenderer.RenderMap(map));
+        Points = new ObservableCollection<PointRender>();
         _player = new Player(map, _levelLoader.LevelData.Player);
         _blinky = new Blinky(map, _levelLoader.LevelData.Enemies[0]);
         _pinky = new Pinky(map, _levelLoader.LevelData.Enemies[1]);
         _inky = new Inky(map, _levelLoader.LevelData.Enemies[2]);
         _clyde = new Clyde(map, _levelLoader.LevelData.Enemies[3]);
+        InitPoints(map);
         InitializeGameContext();
         _playerRenderer = new PlayerRenderer(_player);
         
@@ -67,6 +71,17 @@ public partial class GameViewModel : ViewModelBase
         _timer.Interval = TimeSpan.FromMilliseconds(42);
         _timer.Tick += TimerTick;
         
+    }
+
+    private void InitPoints(MapObject[,] map)
+    {
+        var points = _pointsLoader.LoadPoints(map);
+        foreach (var point in points)
+        {
+            Points.Add(new PointRender(point));
+        }
+
+        OnPropertyChanged(nameof(Points));
     }
 
     private void InitializeGameContext()
@@ -91,6 +106,7 @@ public partial class GameViewModel : ViewModelBase
         _pinkyRenderer.Update(_pinky);
         _inkyRenderer.Update(_inky);
         _clydeRenderer.Update(_clyde);
+        VerifyPointCollision();
     }
     
     [RelayCommand]
@@ -106,32 +122,47 @@ public partial class GameViewModel : ViewModelBase
         }
         
     }
+
+    private void VerifyPointCollision()
+    {
+        foreach (var point in Points)
+        {
+            if (point.CollidesWith(_player))
+            {
+                Score += point.Point.PointValue;
+                Points.Remove(point);
+                break;
+            }
+        }
+    }
     
-    public void OnKeyPressed(Key key)
+    public async void OnKeyPressed(Key key)
     {
         switch (key)
         {
             case Key.Up:
                 _player.PendingDirection = Direction.Up;
-                // _playerHandler.SetPendingDirection(Direction.Up);
                 break;
             case Key.Right:
                 _player.PendingDirection = Direction.Right;
-                // _playerHandler.SetPendingDirection(Direction.Right);
                 break;
             case Key.Down:
                 _player.PendingDirection = Direction.Down;
-                // _playerHandler.SetPendingDirection(Direction.Down);
                 break;
             case Key.Left:
                 _player.PendingDirection = Direction.Left;
-                // _playerHandler.SetPendingDirection(Direction.Left);
                 break;
             case Key.Escape:
                 OnPauseCommand();
                 break;
-            case Key.A:
-                // _playerHandler.Player.Reset();
+            case Key.K:
+                _clyde.Reset();
+                _blinky.Reset();
+                _inky.Reset();
+                _pinky.Reset();
+                _player.Reset();
+                await Task.Delay(42);
+                _timer.Stop();
                 break;
         }
     }

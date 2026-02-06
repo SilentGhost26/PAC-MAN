@@ -206,6 +206,17 @@ public abstract class Entity : ICollidable
                 break;
         }
 
+        int colAmount = Map.GetLength(1);
+        if (col < 1 && Direction == Direction.Left)
+        {
+            ColPos = colAmount - 1;
+            Tile.CentralPos = Map[row, colAmount - 1].Tile.CentralPos;
+        }
+        else if (col >= colAmount - 1 && Direction == Direction.Right)
+        {
+            ColPos = 1;
+            Tile.CentralPos = Map[row, 0].Tile.CentralPos;
+        }
         return false;
     }
     

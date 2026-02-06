@@ -6,7 +6,7 @@ using Capstone.Game.enums;
 
 namespace Capstone.Game.Models.goal;
 
-public class BlinkyGoal : IGoal
+public class GoalManager : IGoal
 {
     
     private readonly Tile _enemyTile;
@@ -14,7 +14,7 @@ public class BlinkyGoal : IGoal
     private readonly double _mapObjectHeight;
     private Direction _nextDirection;
     
-    public BlinkyGoal(Tile enemyTile, double width, double height, Direction reverseDirection)
+    public GoalManager(Tile enemyTile, double width, double height, Direction reverseDirection)
     {
         _enemyTile = enemyTile;
         _mabObjectWidth = width;

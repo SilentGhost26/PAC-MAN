@@ -6,4 +6,5 @@ public class LevelData
 {
     public PlayerData Player { get; set; }
     public List<EnemyData> Enemies { get; set; }
+    public PointsData Points { get; set; }
 }

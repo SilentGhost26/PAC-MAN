@@ -12,8 +12,11 @@ public partial class GameObject : ObservableObject
     [ObservableProperty] public float _width;
     [ObservableProperty] public float _height;
     [ObservableProperty] public Bitmap _image;
-    
-    
+
+    public GameObject()
+    {
+        
+    }
 
     public GameObject(float x, float y, float width, float height, Bitmap image)
     {

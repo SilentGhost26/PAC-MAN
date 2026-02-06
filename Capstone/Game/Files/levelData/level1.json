@@ -2,7 +2,7 @@
   "Player": {
     "Position": [23,14],
     "Lives": 3,
-    "Speed": 3,
+    "Speed": 4,
     "Direction" : "left",
     "Size": [26,26]
   },
@@ -17,7 +17,7 @@
     },
     {
       "Name" : "pinky",
-      "Position" : [1,1],
+      "Position" : [1,26],
       "Direction" : "up",
       "Size": [30,30],
       "Speed" : 3
@@ -36,5 +36,31 @@
         "Size": [30,30],
         "Speed" : 3
       }
-  ]  
+  ],
+  "Points" : 
+  {
+    "NoPointCoords" :
+    [
+      {
+        "InitialRow": 14,
+        "FinalRow" : 14,
+        "InitialCol" : 0,
+        "FinalCol" : 5
+      },
+      {
+        "InitialRow": 14,
+        "FinalRow" : 14,
+        "InitialCol" : 22,
+        "FinalCol" : 27
+      },
+      {
+        "InitialRow": 9,
+        "FinalRow" : 19,
+        "InitialCol" : 7,
+        "FinalCol" : 20
+      }
+    ],
+    "Size": [3,3],
+    "Value" : 20
+  }
 }

@@ -49,7 +49,7 @@ public class Clyde : Enemy
             Direction[] directions = Enum.GetValues<Direction>();
             int randomIndex = new Random().Next(directions.Length);
             Direction result = directions[randomIndex];
-            if ( result != GetReverseDirection(Direction))
+            if ( result != GetReverseDirection(Direction) && PendingDirection != result)
             {
                 return result;
             }
