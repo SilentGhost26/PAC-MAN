@@ -20,6 +20,9 @@ public class Player : Entity
         _spawnPosition = data.Position;
     }
 
+    /**
+     * Reset the player to the initial position
+     */
     public void Reset()
     {
         RowPos = _spawnPosition[0];

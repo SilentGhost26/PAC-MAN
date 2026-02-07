@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using Capstone.Game.Models;
 using Capstone.Game.Models.mapObjects;
+using Capstone.Presentation.Render;
 
-namespace Capstone.Presentation;
+namespace Capstone.Presentation.Renderer;
 
 public class MapRenderer
 {
@@ -17,16 +18,10 @@ public class MapRenderer
                 MapObject mapObject = mapObjects[i, j];
                 if (mapObject is Obstacle obstacle)
                 {
-                    Tile tile = obstacle.Tile;
-                    float x = tile.Pos.X;
-                    float y = tile.Pos.Y;
-                    float width = tile.Width;
-                    float height = tile.Height;
-                    map.Add(new GameObject(x, y, width, height, ImageLoader.LoadImage($"obstacles/{obstacle.Type}.png")));
+                    map.Add(new MapObjectRender(obstacle));
                 }
             }
         }
-
         return map;
     }
 }

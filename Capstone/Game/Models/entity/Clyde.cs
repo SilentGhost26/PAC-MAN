@@ -14,8 +14,7 @@ public class Clyde : Enemy
     
     public Clyde(MapObject[,] map, EnemyData data) : base(map, data)
     {
-        LastDecisionRow = -1;
-        LastDecisionCol = -1;
+        State = EnemyState.Locked;
     }
 
     public override void EvaluateGoal(GameContext context)
@@ -56,5 +55,9 @@ public class Clyde : Enemy
         }
     }
 
-    
+    public override void Update(float deltaTime)
+    {
+        ReleaseTimer += deltaTime;
+        Update();
+    }
 }

@@ -22,9 +22,6 @@ public class GoalManager : IGoal
         _nextDirection = reverseDirection;
     }
     
-    /**
-     * Evaluate the next direction to take when the enemy 
-     */
     public Direction ProcessGoal(Direction currentDirection, Direction pendingDirection, Vector2 goal, Func<int,int,bool> verifyObstacle)
     {
         if (pendingDirection != Direction.None)
@@ -89,6 +86,10 @@ public class GoalManager : IGoal
         return _nextDirection;
     }
 
+    /**
+     * Select the shorter route of the possible directions
+     * possibleDirections : Dictionary that contains the directions and the distance of the hall to the goal
+     */
     private void SelectShorterRoute(Dictionary<Direction, double> possibleDirections)
     {
         KeyValuePair<Direction, double> shorter = possibleDirections.First();
@@ -102,6 +103,12 @@ public class GoalManager : IGoal
         _nextDirection = shorter.Key;
     }
     
+    /**
+     * Evaluate the distance of the enemy to the goal
+     * goal : Goal to process
+     * row : Quantity of rows to move
+     * col : Quantity of cols to move
+     */
     private double EvaluateDistance(Vector2 goal, int row, int col)
     {
         double posX = _enemyTile.CentralPos.X + _mabObjectWidth * col;

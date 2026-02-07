@@ -43,8 +43,7 @@
         <!-- GameView section -->
         
         <ItemsControl Grid.Row="1" Grid.Column="1" 
-                      ItemsSource="{Binding GameObjects}"
-                      ZIndex="1">
+                      ItemsSource="{Binding GameObjects}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Canvas Width="450" >
@@ -53,6 +52,21 @@
                                    Source="{Binding Image}"
                                    Width="{Binding Width}"
                                    Height="{Binding Height}"/>
+                    </Canvas>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl Grid.Row="1" Grid.Column="1"
+                      ItemsSource="{Binding Entities}"
+                      ZIndex="1">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Canvas Width="450" >
+                        <Image Canvas.Top="{Binding Y}"
+                               Canvas.Left="{Binding X}"
+                               Source="{Binding Image}"
+                               Width="{Binding Width}"
+                               Height="{Binding Height}"/>
                     </Canvas>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

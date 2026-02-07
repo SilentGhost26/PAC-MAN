@@ -10,32 +10,46 @@ namespace Capstone.Game.Models.entity;
 
 public abstract class Enemy : Entity
 {
+    private readonly int[] _initialPosition;
     private readonly int[] _spawnPosition;
-    public bool IsScared { get; set; }
-    public bool IsDead { get; set; }
+    public EnemyState State { get; set; }
     public string Name { get; private set; }
     protected IGoal Goal { get; set; }
     protected int LastDecisionRow { get; set; }
     protected int LastDecisionCol { get; set; }
-    public Enemy(MapObject[,] map, EnemyData data) : base(map, data.Position, Direction.Left, data.Speed)
+    protected int TimeToGoOut;
+    protected float ReleaseTimer;
+    
+    protected Enemy(MapObject[,] map, EnemyData data) : base(map, data.Position, Direction.Left, data.Speed)
     {
-        _spawnPosition = data.Position;
+        _initialPosition = data.Position;
+        _spawnPosition = data.SpawnPosition;
         Vector2 enemyPos = Map[RowPos, ColPos].Tile.CentralPos;
         Tile = new Tile(new Vector2(), data.Size[0], data.Size[1]);
         Tile.CentralPos = enemyPos;
         Goal = new GoalManager(Tile, 32, 32, GetReverseDirection(Direction));
         Tile.CentralPos = Tile.CentralPos with { X = Map[RowPos, ColPos].Tile.Pos.X };
         Name = data.Name;
-        
+        LastDecisionRow = -1;
+        LastDecisionCol = -1;
     }
-
+    
+    /**
+     * Evaluate the goal position.
+     * context : Context of the game, includes the player and different type of enemies
+     */
     public abstract void EvaluateGoal(GameContext context);
-
-    public bool CollidesWith(ICollidable collidable)
-    {
-        return GetBounds().Intersects(collidable.GetBounds());
-    }
-
+    
+    /**
+     * Updates the enemy
+     * deltaTime : Time between frames
+     */
+    public abstract void Update(float deltaTime);
+    
+    /**
+     * Get the reverse direction of the parameter
+     * direction : direction to get the reverse
+     */
     protected Direction GetReverseDirection(Direction direction)
     {
         return direction switch
@@ -48,6 +62,11 @@ public abstract class Enemy : Entity
         };
     }
     
+    /**
+     * Change The direction of the enemy
+     * movRow : Relative movement in the rows
+     * movCol : Relative movement int the columns
+     */
     protected override void ChangeDirection(int movRow, int movCol)
     {
         if (PendingDirection == Direction)
@@ -80,13 +99,14 @@ public abstract class Enemy : Entity
         }
     }
 
+    /**
+     * Reset the enemy to initial position
+     */
     public void Reset()
     {
-        RowPos = _spawnPosition[0];
-        ColPos = _spawnPosition[1];
+        RowPos = _initialPosition[0];
+        ColPos = _initialPosition[1];
         Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos with{X = Map[RowPos, ColPos].Tile.Pos.X };
-        IsDead = false;
-        IsScared = false;
         Direction = Direction.Left;
         PendingDirection = Direction.None;
     }

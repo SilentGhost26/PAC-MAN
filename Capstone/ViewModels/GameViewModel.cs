@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -8,7 +9,8 @@ using Capstone.Game.Models.entity;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.services;
 using Capstone.Game.Utils;
-using Capstone.Presentation;
+using Capstone.Presentation.Render;
+using Capstone.Presentation.Renderer;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -19,10 +21,12 @@ public partial class GameViewModel : ViewModelBase
     [ObservableProperty] private int _score;
     [ObservableProperty] private string _highScore;
     private readonly DispatcherTimer _timer;
+    private readonly Stopwatch _stopwatch;
+    private TimeSpan _lastUpdate;
     private readonly MapRenderer _mapRenderer;
     private readonly LevelLoader _levelLoader;
     private readonly PointsLoader _pointsLoader;
-    private readonly PlayerRenderer _playerRenderer;
+    
     private GameContext _gameContext;
     
     private Player _player;
@@ -30,17 +34,22 @@ public partial class GameViewModel : ViewModelBase
     private Enemy _pinky;
     private Enemy _inky;
     private Enemy _clyde;
-    private readonly EnemyRenderer _blinkyRenderer;
-    private readonly EnemyRenderer _pinkyRenderer;
-    private readonly EnemyRenderer _inkyRenderer;
-    private readonly EnemyRenderer _clydeRenderer;
+    
+    private readonly PlayerRender _playerRender;
+    private readonly EnemyRender _blinkyRender;
+    private readonly EnemyRender _pinkyRender;
+    private readonly EnemyRender _inkyRender;
+    private readonly EnemyRender _clydeRender;
 
     public ObservableCollection<GameObject> GameObjects { get; set; }
     public ObservableCollection<PointRender> Points { get; set; }
+    public ObservableCollection<GameObject> Entities { get; set; }
 
     public GameViewModel()
     {
-        
+        _stopwatch = new Stopwatch();
+        _lastUpdate = _stopwatch.Elapsed;
+
         var mapLoader = new MapLoader("Map1");
         _levelLoader = new LevelLoader("level1");
         MapObject[,] map = mapLoader.LoadMap();
@@ -48,6 +57,7 @@ public partial class GameViewModel : ViewModelBase
         Score = 0;
         _mapRenderer = new MapRenderer();
         GameObjects = new ObservableCollection<GameObject>(_mapRenderer.RenderMap(map));
+        Entities = new ObservableCollection<GameObject>();
         Points = new ObservableCollection<PointRender>();
         _player = new Player(map, _levelLoader.LevelData.Player);
         _blinky = new Blinky(map, _levelLoader.LevelData.Enemies[0]);
@@ -56,17 +66,17 @@ public partial class GameViewModel : ViewModelBase
         _clyde = new Clyde(map, _levelLoader.LevelData.Enemies[3]);
         InitPoints(map);
         InitializeGameContext();
-        _playerRenderer = new PlayerRenderer(_player);
+        _playerRender = new PlayerRender(_player);
         
-        _blinkyRenderer = new EnemyRenderer(_blinky);
-        _pinkyRenderer = new EnemyRenderer(_pinky);
-        _inkyRenderer = new EnemyRenderer(_inky);
-        _clydeRenderer = new EnemyRenderer(_clyde);
-        GameObjects.Add(_playerRenderer.Player);
-        GameObjects.Add(_blinkyRenderer.Enemy);
-        GameObjects.Add(_pinkyRenderer.Enemy);
-        GameObjects.Add(_inkyRenderer.Enemy);
-        GameObjects.Add(_clydeRenderer.Enemy);
+        _blinkyRender = new EnemyRender(_blinky);
+        _pinkyRender = new EnemyRender(_pinky);
+        _inkyRender = new EnemyRender(_inky);
+        _clydeRender = new EnemyRender(_clyde);
+        Entities.Add(_playerRender);
+        Entities.Add(_blinkyRender);
+        Entities.Add(_pinkyRender);
+        Entities.Add(_inkyRender);
+        Entities.Add(_clydeRender);
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(42);
         _timer.Tick += TimerTick;
@@ -91,6 +101,10 @@ public partial class GameViewModel : ViewModelBase
     
     private void TimerTick(object sender, EventArgs e)
     {
+        var currentTime = _stopwatch.Elapsed;
+        var deltaTime = (float)(currentTime - _lastUpdate).TotalSeconds;
+        _lastUpdate = currentTime;
+        
        _player.Update();
        _blinky.EvaluateGoal(_gameContext);
        _pinky.EvaluateGoal(_gameContext);
@@ -101,11 +115,11 @@ public partial class GameViewModel : ViewModelBase
        _inky.Update();
        _clyde.Update();
        
-        _playerRenderer.Update(_player);
-        _blinkyRenderer.Update(_blinky);
-        _pinkyRenderer.Update(_pinky);
-        _inkyRenderer.Update(_inky);
-        _clydeRenderer.Update(_clyde);
+        _playerRender.Update();
+        _blinkyRender.Update();
+        _pinkyRender.Update();
+        _inkyRender.Update();
+        _clydeRender.Update();
         VerifyPointCollision();
     }
     
@@ -127,7 +141,7 @@ public partial class GameViewModel : ViewModelBase
     {
         foreach (var point in Points)
         {
-            if (point.CollidesWith(_player))
+            if (point.CollidesWith(_playerRender))
             {
                 Score += point.Point.PointValue;
                 Points.Remove(point);

@@ -17,6 +17,10 @@ public class LevelLoader
         _dataPath += $"{level}.json";
         LoadLevelData();
     }
+    
+    /**
+     * Load the level data of the level data file
+     */
     private void LoadLevelData()
     {
         string jsonData = File.ReadAllText(_dataPath);

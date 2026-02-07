@@ -50,4 +50,10 @@ public class Pinky : Enemy
 
         return player.Tile;
     }
+    
+    public override void Update(float deltaTime)
+    {
+        ReleaseTimer += deltaTime;
+        Update();
+    }
 }

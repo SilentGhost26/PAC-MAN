@@ -22,6 +22,11 @@ public class PointsLoader
         Value = data.Value;
     }
 
+    /**
+     * Load the points from an array of mapObjects
+     * map : Map of the current level
+     * return : A list of the points
+     */
     public List<Point> LoadPoints(MapObject?[,] map)
     {
         _points = new List<Point>();

@@ -23,4 +23,10 @@ public class Inky : Enemy
 
         PendingDirection = Goal.ProcessGoal(Direction, PendingDirection, goal, EvaluateObstacleOfPosition);
     }
+    
+    public override void Update(float deltaTime)
+    {
+        ReleaseTimer += deltaTime;
+        Update();
+    }
 }

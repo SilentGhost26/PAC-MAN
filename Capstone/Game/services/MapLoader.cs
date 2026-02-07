@@ -19,6 +19,9 @@ public class MapLoader
         _dataPath += $"{path}.csv";
     }
     
+    /**
+     * Load the mapObjects from a map file
+     */
     public MapObject[,] LoadMap()
     {
         Vector2 position = new Vector2();
@@ -52,6 +55,12 @@ public class MapLoader
         return Map;
     }
 
+    /**
+     * Create the instance of a mapObject based on the value of the file
+     * value : Value from the map file
+     * pos of the mapObject
+     * return : A mapObject based on the value
+     */
     private MapObject? MakeMapObject(string value, Vector2 pos)
     {
         Tile tile = new Tile(pos, Width, Height);

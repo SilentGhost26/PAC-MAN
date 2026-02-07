@@ -14,7 +14,7 @@ public class Blinky : Enemy
 {
     public Blinky(MapObject[,] map, EnemyData data) : base(map, data)
     {
-        
+        State = EnemyState.Alive;
     }
     
 
@@ -23,6 +23,10 @@ public class Blinky : Enemy
         Player player = context.Player;
         PendingDirection = Goal.ProcessGoal(Direction, PendingDirection, player.Tile.CentralPos, EvaluateObstacleOfPosition);
     }
-    
 
+    public override void Update(float deltaTime)
+    {
+        ReleaseTimer += deltaTime;
+        Update();
+    }
 }

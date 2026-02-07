@@ -4,7 +4,7 @@ using Capstone.Game.Models.mapObjects;
 
 namespace Capstone.Game.Models.entity;
 
-public abstract class Entity : ICollidable
+public abstract class Entity
 {
     public Tile Tile { get; set; }
     public Direction Direction { get; set; }
@@ -23,6 +23,9 @@ public abstract class Entity : ICollidable
         Speed = speed;
     }
     
+    /**
+     * Update the grid position of the entity
+     */
     protected virtual void UpdateGridPosition()
     {
         switch (Direction)
@@ -42,6 +45,9 @@ public abstract class Entity : ICollidable
         }
     }
     
+    /**
+     * Update the position
+     */
     public virtual void Update()
     {
         LoadPendingDirection();
@@ -52,6 +58,9 @@ public abstract class Entity : ICollidable
         EvaluateGridPosition();
     }
     
+    /**
+     * Evaluate the layout position to determinate when update the grid position
+     */
     protected virtual void EvaluateGridPosition()
     {
         MapObject nextPosition;
@@ -88,6 +97,9 @@ public abstract class Entity : ICollidable
         }
     }
     
+    /**
+     * Load the pending direction to evaluate if it's possible to change direction
+     */
     protected virtual void LoadPendingDirection()
     {
         switch (PendingDirection)
@@ -128,6 +140,11 @@ public abstract class Entity : ICollidable
         return false;
     }
     
+    /**
+     * Evaluate if there is an obstacle in a position
+     * movRow : Relative movement in rows
+     * movCol : Relative movement in columns
+     */
     protected virtual bool EvaluateObstacleOfPosition(int movRow, int movCol)
     {
         if (!VerifyLimits(movRow, movCol))
@@ -139,6 +156,11 @@ public abstract class Entity : ICollidable
         return Map[row, col] is Obstacle;
     }
     
+    /**
+     * Change the direction evaluating if there is not an obstacle in the position
+     * movRow : Relative movement in the rows
+     * movCol : Relative movement in the columns
+     */
     protected virtual void ChangeDirection(int movRow, int movCol)
     {
         if (PendingDirection == Direction)
@@ -167,8 +189,11 @@ public abstract class Entity : ICollidable
                     break;
             }
         }
-        
     }
+    
+    /**
+     * Evaluate if there is a collision with an obstacle by the layout position
+     */
     protected virtual bool EvaluateObstacleCollision()
     {
         int row = RowPos;
@@ -220,6 +245,9 @@ public abstract class Entity : ICollidable
         return false;
     }
     
+    /**
+     * Update the layout position based on the current direction
+     */
     public void Move()
     {
         switch (Direction)
@@ -238,6 +266,4 @@ public abstract class Entity : ICollidable
                 break;
         }
     }
-
-    public Rect GetBounds() => new Rect(Tile.Pos.X, Tile.Pos.Y, Tile.Width, Tile.Height);
 }
