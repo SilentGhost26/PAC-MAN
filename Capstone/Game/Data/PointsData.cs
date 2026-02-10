@@ -7,4 +7,5 @@ public class PointsData
     public List<NoPointCordData> NoPointCoords { get; set; }
     public int[] Size { get; set; }
     public int Value { get; set; }
+    public PowerUpsData PowerUps { get; set; }
 }

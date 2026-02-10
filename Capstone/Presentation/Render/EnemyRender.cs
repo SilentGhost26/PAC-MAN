@@ -50,7 +50,15 @@ public class EnemyRender : GameObject, ICollidable
         Y = Enemy.Tile.Pos.Y;
     }
 
-    public Rect GetBounds() => new Rect(X, Y, Width, Height);
+    public Rect GetBounds() 
+    {
+        float width = Width / 2;
+        float height = Height / 2;
+        float x = Enemy.Tile.CentralPos.X - width / 2;
+        float y = Enemy.Tile.CentralPos.Y - height / 2;
+        
+        return new Rect(x, y, width, height);
+    } 
     
     private void UpdateFrame(object? sender, EventArgs e)
     {

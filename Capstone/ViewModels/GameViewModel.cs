@@ -18,11 +18,17 @@ namespace Capstone.ViewModels;
 
 public partial class GameViewModel : ViewModelBase
 {
+    private const int TimeBetweenFrames = 42;
+    
     [ObservableProperty] private int _score;
     [ObservableProperty] private string _highScore;
+    [ObservableProperty] private bool _gameOver;
+    [ObservableProperty] private bool _gameReset;
+    [ObservableProperty] private bool _gamePaused;
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch;
     private TimeSpan _lastUpdate;
+    private readonly MapLoader _mapLoader;
     private readonly MapRenderer _mapRenderer;
     private readonly LevelLoader _levelLoader;
     private readonly PointsLoader _pointsLoader;
@@ -41,6 +47,7 @@ public partial class GameViewModel : ViewModelBase
     private readonly EnemyRender _inkyRender;
     private readonly EnemyRender _clydeRender;
 
+    public int Lives => _player.Lives;
     public ObservableCollection<GameObject> GameObjects { get; set; }
     public ObservableCollection<PointRender> Points { get; set; }
     public ObservableCollection<GameObject> Entities { get; set; }
@@ -49,11 +56,11 @@ public partial class GameViewModel : ViewModelBase
     {
         _stopwatch = new Stopwatch();
         _lastUpdate = _stopwatch.Elapsed;
-
-        var mapLoader = new MapLoader("Map1");
         _levelLoader = new LevelLoader("level1");
-        MapObject[,] map = mapLoader.LoadMap();
-        _pointsLoader = new PointsLoader(_levelLoader.LevelData.Points);
+        _mapLoader = new MapLoader(_levelLoader.LevelData.Map);
+       
+        MapObject[,] map = _mapLoader.LoadMap();
+        _pointsLoader = new PointsLoader();
         Score = 0;
         _mapRenderer = new MapRenderer();
         GameObjects = new ObservableCollection<GameObject>(_mapRenderer.RenderMap(map));
@@ -78,14 +85,14 @@ public partial class GameViewModel : ViewModelBase
         Entities.Add(_inkyRender);
         Entities.Add(_clydeRender);
         _timer = new DispatcherTimer();
-        _timer.Interval = TimeSpan.FromMilliseconds(42);
+        _timer.Interval = TimeSpan.FromMilliseconds(TimeBetweenFrames);
         _timer.Tick += TimerTick;
-        
+        GameReset = true;
     }
 
     private void InitPoints(MapObject[,] map)
     {
-        var points = _pointsLoader.LoadPoints(map);
+        var points = _pointsLoader.LoadPoints(map, _levelLoader.LevelData.Points);
         foreach (var point in points)
         {
             Points.Add(new PointRender(point));
@@ -104,16 +111,19 @@ public partial class GameViewModel : ViewModelBase
         var currentTime = _stopwatch.Elapsed;
         var deltaTime = (float)(currentTime - _lastUpdate).TotalSeconds;
         _lastUpdate = currentTime;
-        
-       _player.Update();
-       _blinky.EvaluateGoal(_gameContext);
-       _pinky.EvaluateGoal(_gameContext);
-       _inky.EvaluateGoal(_gameContext);
-       _clyde.EvaluateGoal(_gameContext);
-       _blinky.Update();
-       _pinky.Update();
-       _inky.Update();
-       _clyde.Update();
+        if (GameReset)
+        {
+            return;
+        }
+        _player.Update();
+        _blinky.EvaluateGoal(_gameContext);
+        _pinky.EvaluateGoal(_gameContext);
+        _inky.EvaluateGoal(_gameContext);
+        _clyde.EvaluateGoal(_gameContext);
+        _blinky.Update();
+        _pinky.Update();
+        _inky.Update();
+        _clyde.Update();
        
         _playerRender.Update();
         _blinkyRender.Update();
@@ -121,6 +131,7 @@ public partial class GameViewModel : ViewModelBase
         _inkyRender.Update();
         _clydeRender.Update();
         VerifyPointCollision();
+        VerifyEnemyCollision();
     }
     
     [RelayCommand]
@@ -129,10 +140,12 @@ public partial class GameViewModel : ViewModelBase
         if (_timer.IsEnabled)
         {
             _timer.Stop();
+            GamePaused = true;
         }
         else
         {
-            _timer.Start();    
+            _timer.Start();
+            GamePaused = false;
         }
         
     }
@@ -149,8 +162,25 @@ public partial class GameViewModel : ViewModelBase
             }
         }
     }
+
+    private void VerifyEnemyCollision()
+    {
+        if (_blinkyRender.CollidesWith(_playerRender)
+            || _pinkyRender.CollidesWith(_playerRender)
+            || _inkyRender.CollidesWith(_playerRender)
+            || _clydeRender.CollidesWith(_playerRender))
+        {
+            _player.Lives--;
+            if (_player.Lives == 0)
+            {
+                GameOver = true;
+            }
+            OnPropertyChanged(nameof(Lives));
+            ResetEntities();
+        }
+    }
     
-    public async void OnKeyPressed(Key key)
+    public void OnKeyPressed(Key key)
     {
         switch (key)
         {
@@ -167,18 +197,26 @@ public partial class GameViewModel : ViewModelBase
                 _player.PendingDirection = Direction.Left;
                 break;
             case Key.Escape:
-                OnPauseCommand();
+                if (!GameOver)
+                {
+                    GameReset = false;
+                    OnPauseCommand();
+                }
                 break;
             case Key.K:
-                _clyde.Reset();
-                _blinky.Reset();
-                _inky.Reset();
-                _pinky.Reset();
-                _player.Reset();
-                await Task.Delay(42);
-                _timer.Stop();
                 break;
         }
     }
-    
+
+    private async void ResetEntities()
+    {
+        _clyde.Reset();
+        _blinky.Reset();
+        _inky.Reset();
+        _pinky.Reset();
+        _player.Reset();
+        TimerTick(null, EventArgs.Empty);
+        _timer.Stop();
+        GameReset = true;
+    }
 }

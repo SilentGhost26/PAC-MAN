@@ -1,4 +1,5 @@
 using Avalonia;
+using Capstone.Game.enums;
 using Capstone.Game.Models;
 using Point = Capstone.Game.Models.Point;
 
@@ -15,7 +16,7 @@ public class PointRender : GameObject, ICollidable
         Y = point.Tile.Pos.Y;
         Width = point.Tile.Width;
         Height = point.Tile.Height;
-        Image = ImageLoader.LoadImage($"point/point.png");
+        LoadFrame();
     }
 
     public Rect GetBounds() => new Rect(X, Y, Width, Height);
@@ -23,5 +24,14 @@ public class PointRender : GameObject, ICollidable
     public bool CollidesWith(ICollidable collidable)
     {
         return GetBounds().Intersects(collidable.GetBounds());
+    }
+
+    private void LoadFrame()
+    {
+        Image = Point.Type switch
+        {
+            PointType.Regular => ImageLoader.LoadImage($"point/point.png"),
+            PointType.PowerUp => ImageLoader.LoadImage("point/power-up.png")
+        };
     }
 }

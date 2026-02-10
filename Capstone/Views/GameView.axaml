@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:Capstone.ViewModels"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
              x:Class="Capstone.Views.GameView"
              x:DataType="vm:GameViewModel"
              KeyDown="InputElement_OnKeyDown"
@@ -20,7 +20,7 @@
         <!-- Pause section -->
         <StackPanel Margin="10"
                     Grid.Row="0" Grid.Column="0">
-            <Button Focusable="False" Command="{Binding OnPauseCommand}">
+            <Button Focusable="False" Command="{Binding OnPauseCommand}" IsEnabled="{Binding !GameOver}">
                 <PathIcon Data="{StaticResource LineHorizontal3Regular}"></PathIcon>
             </Button>
         </StackPanel>
@@ -37,53 +37,125 @@
             Grid.Row="1" Grid.Column="2">
             <TextBlock FontSize="20">Score</TextBlock>
             <TextBlock HorizontalAlignment="Center" Text="{Binding Score}"/>
-            <TextBlock FontSize="20" Margin="0 20">Lives</TextBlock>
+            <TextBlock FontSize="20" Margin="0 20 0 0">Lives</TextBlock>
+            <TextBlock HorizontalAlignment="Center" Text="{Binding Lives}"/>
         </StackPanel>
         
-        <!-- GameView section -->
         
-        <ItemsControl Grid.Row="1" Grid.Column="1" 
-                      ItemsSource="{Binding GameObjects}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Canvas Width="450" >
-                        <Image Canvas.Top="{Binding Y}"
+        <!-- playable section -->
+        <Canvas Grid.Row="1" Grid.Column="1" 
+                Width="450">
+            <ItemsControl Width="450" Height="550"
+                          ItemsSource="{Binding GameObjects}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Canvas>
+                            <Image Canvas.Top="{Binding Y}"
                                    Canvas.Left="{Binding X}"
                                    Source="{Binding Image}"
                                    Width="{Binding Width}"
                                    Height="{Binding Height}"/>
-                    </Canvas>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <ItemsControl Grid.Row="1" Grid.Column="1"
-                      ItemsSource="{Binding Entities}"
-                      ZIndex="1">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Canvas Width="450" >
-                        <Image Canvas.Top="{Binding Y}"
-                               Canvas.Left="{Binding X}"
-                               Source="{Binding Image}"
-                               Width="{Binding Width}"
-                               Height="{Binding Height}"/>
-                    </Canvas>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <ItemsControl Grid.Row="1" Grid.Column="1" 
-                      ItemsSource="{Binding Points}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Canvas Width="450">
-                        <Image Canvas.Top="{Binding Y}"
-                               Canvas.Left="{Binding X}"
-                               Source="{Binding Image}"
-                               Width="{Binding Width}"
-                               Height="{Binding Height}"/>
-                    </Canvas>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                        </Canvas>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl Width="450" Height="550"
+                          ItemsSource="{Binding Entities}"
+                          ZIndex="1">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Canvas Width="450" >
+                            <Image Canvas.Top="{Binding Y}"
+                                   Canvas.Left="{Binding X}"
+                                   Source="{Binding Image}"
+                                   Width="{Binding Width}"
+                                   Height="{Binding Height}"/>
+                        </Canvas>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl Width="450" Height="550"
+                          ItemsSource="{Binding Points}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Canvas Width="450">
+                            <Image Canvas.Top="{Binding Y}"
+                                   Canvas.Left="{Binding X}"
+                                   Source="{Binding Image}"
+                                   Width="{Binding Width}"
+                                   Height="{Binding Height}"/>
+                        </Canvas>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            
+            <Border Canvas.Left="40" Canvas.Top="120" IsVisible="{Binding GamePaused}"
+                    Width="370" Height="250" Background="rgba(7, 12, 25, 0.75)"
+                    ZIndex="2" CornerRadius="10">
+                <StackPanel Margin="20" Spacing="5">
+                    <TextBlock Text="GAME PAUSED"
+                               FontFamily="RETROTECH"
+                               FontSize="52"
+                               FontWeight="Bold"
+                               Foreground="LightPink"/>
+                    <Button Content="RETURN" HorizontalAlignment="Center"
+                            FontFamily="RETROTECH"
+                            FontSize="32"
+                            FontWeight="Bold"
+                            Foreground="Brown"
+                            Background="{x:Null}"
+                            Focusable="False"/>
+                    <Button Content="RESTART" HorizontalAlignment="Center"
+                            FontFamily="RETROTECH"
+                            FontSize="32"
+                            FontWeight="Bold"
+                            Foreground="Brown"
+                            Background="{x:Null}"
+                            Focusable="False"/>
+                    <Button Content="SAVE" HorizontalAlignment="Center"
+                            FontFamily="RETROTECH"
+                            FontSize="32"
+                            FontWeight="Bold"
+                            Foreground="Brown"
+                            Background="{x:Null}"
+                            Focusable="False"/>
+                    <Button Content="EXIT" HorizontalAlignment="Center"
+                            FontFamily="RETROTECH"
+                            FontSize="32"
+                            FontWeight="Bold"
+                            Foreground="Brown"
+                            Background="{x:Null}"
+                            Focusable="False"/>
+                </StackPanel>
+            </Border>
+            
+            
+            <StackPanel Canvas.Left="90" Canvas.Top="200" IsVisible="{Binding GameOver}">
+                <TextBlock Text="GAME OVER"
+                           FontFamily="RETROTECH"
+                           FontSize="52"
+                           FontWeight="Bold"
+                           Foreground="LightPink"/>
+                <Button Content="SAVE" HorizontalAlignment="Center"
+                        FontFamily="RETROTECH"
+                        FontSize="32"
+                        FontWeight="Bold"
+                        Foreground="Brown"
+                        Background="{x:Null}"/>
+                <Button Content="RESTART" HorizontalAlignment="Center"
+                        FontFamily="RETROTECH"
+                        FontSize="32"
+                        FontWeight="Bold"
+                        Foreground="Brown"
+                        Background="{x:Null}"/>
+            </StackPanel>
+            <StackPanel Canvas.Left="120" Canvas.Top="430" IsVisible="{Binding GameReset}">
+                <TextBlock Text="Press Esc key"
+                           FontFamily="RETROTECH"
+                           FontSize="32"
+                           FontWeight="Bold"
+                           Foreground="NavajoWhite"/>
+            </StackPanel>
+        </Canvas>
     </Grid>
 </UserControl>

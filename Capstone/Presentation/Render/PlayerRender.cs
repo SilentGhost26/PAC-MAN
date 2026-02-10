@@ -29,7 +29,15 @@ public class PlayerRender : GameObject, ICollidable
         _timer.Tick += UpdateFrame;
     }
 
-    public Rect GetBounds() => new Rect(X, Y, Width, Height);
+    public Rect GetBounds()
+    {
+        float width = Width / 2;
+        float height = Height / 2;
+        float x = Player.Tile.CentralPos.X - width / 2;
+        float y = Player.Tile.CentralPos.Y - height / 2;
+        
+        return new Rect(x, y, width, height);
+    } 
 
     public void Update()
     {
