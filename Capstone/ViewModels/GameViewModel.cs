@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Capstone.Game.Data;
 using Capstone.Game.enums;
 using Capstone.Game.Models.entity;
 using Capstone.Game.Models.mapObjects;
@@ -28,10 +29,10 @@ public partial class GameViewModel : ViewModelBase
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch;
     private TimeSpan _lastUpdate;
-    private readonly MapLoader _mapLoader;
-    private readonly MapRenderer _mapRenderer;
+    private MapLoader _mapLoader;
+    private MapRenderer _mapRenderer;
     private readonly LevelLoader _levelLoader;
-    private readonly PointsLoader _pointsLoader;
+    private PointsLoader _pointsLoader;
     
     private GameContext _gameContext;
     
@@ -56,25 +57,24 @@ public partial class GameViewModel : ViewModelBase
     {
         _stopwatch = new Stopwatch();
         _lastUpdate = _stopwatch.Elapsed;
-        _levelLoader = new LevelLoader("level1");
-        _mapLoader = new MapLoader(_levelLoader.LevelData.Map);
-       
-        MapObject[,] map = _mapLoader.LoadMap();
+        _levelLoader = LevelLoader.GetLevelLoader();
+        _mapLoader = new MapLoader();
         _pointsLoader = new PointsLoader();
-        Score = 0;
         _mapRenderer = new MapRenderer();
+        
+        var levelData = _levelLoader.LoadLevelData("level1");
+        MapObject[,] map = _mapLoader.LoadMap(levelData.Map);
+        
         GameObjects = new ObservableCollection<GameObject>(_mapRenderer.RenderMap(map));
         Entities = new ObservableCollection<GameObject>();
-        Points = new ObservableCollection<PointRender>();
-        _player = new Player(map, _levelLoader.LevelData.Player);
-        _blinky = new Blinky(map, _levelLoader.LevelData.Enemies[0]);
-        _pinky = new Pinky(map, _levelLoader.LevelData.Enemies[1]);
-        _inky = new Inky(map, _levelLoader.LevelData.Enemies[2]);
-        _clyde = new Clyde(map, _levelLoader.LevelData.Enemies[3]);
-        InitPoints(map);
-        InitializeGameContext();
-        _playerRender = new PlayerRender(_player);
         
+        _player = new Player(map, levelData.Player);
+        _blinky = new Blinky(map, levelData.Enemies[0]);
+        _pinky = new Pinky(map, levelData.Enemies[1]);
+        _inky = new Inky(map, levelData.Enemies[2]);
+        _clyde = new Clyde(map, levelData.Enemies[3]);
+        
+        _playerRender = new PlayerRender(_player);
         _blinkyRender = new EnemyRender(_blinky);
         _pinkyRender = new EnemyRender(_pinky);
         _inkyRender = new EnemyRender(_inky);
@@ -87,12 +87,15 @@ public partial class GameViewModel : ViewModelBase
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(TimeBetweenFrames);
         _timer.Tick += TimerTick;
+        InitPoints(map, levelData.Points);
+        InitializeGameContext();
         GameReset = true;
     }
-
-    private void InitPoints(MapObject[,] map)
+    
+    private void InitPoints(MapObject[,] map, PointsData data)
     {
-        var points = _pointsLoader.LoadPoints(map, _levelLoader.LevelData.Points);
+        Points = new ObservableCollection<PointRender>();
+        var points = _pointsLoader.LoadPoints(map, data);
         foreach (var point in points)
         {
             Points.Add(new PointRender(point));
@@ -134,21 +137,7 @@ public partial class GameViewModel : ViewModelBase
         VerifyEnemyCollision();
     }
     
-    [RelayCommand]
-    public void OnPauseCommand()
-    {
-        if (_timer.IsEnabled)
-        {
-            _timer.Stop();
-            GamePaused = true;
-        }
-        else
-        {
-            _timer.Start();
-            GamePaused = false;
-        }
-        
-    }
+    
 
     private void VerifyPointCollision()
     {
@@ -158,6 +147,13 @@ public partial class GameViewModel : ViewModelBase
             {
                 Score += point.Point.PointValue;
                 Points.Remove(point);
+                if (point.Point.Type == PointType.PowerUp)
+                {
+                    _pinky.State = EnemyState.Scared;
+                    _blinky.State = EnemyState.Scared;
+                    _inky.State = EnemyState.Scared;
+                    _clyde.State = EnemyState.Scared;
+                }
                 break;
             }
         }
@@ -200,7 +196,7 @@ public partial class GameViewModel : ViewModelBase
                 if (!GameOver)
                 {
                     GameReset = false;
-                    OnPauseCommand();
+                    Pause();
                 }
                 break;
             case Key.K:
@@ -208,15 +204,59 @@ public partial class GameViewModel : ViewModelBase
         }
     }
 
-    private async void ResetEntities()
+    private void ResetEntities()
     {
+        _timer.Stop();
         _clyde.Reset();
         _blinky.Reset();
         _inky.Reset();
         _pinky.Reset();
         _player.Reset();
         TimerTick(null, EventArgs.Empty);
-        _timer.Stop();
         GameReset = true;
     }
+
+    [RelayCommand]
+    private void Pause()
+    {
+        if (_timer.IsEnabled)
+        {
+            _timer.Stop();
+            GamePaused = true;
+        }
+        else
+        {
+            _timer.Start();
+            GamePaused = false;
+        }
+    }
+    
+    [RelayCommand]
+    private void Restart()
+    {
+        Score = 0;
+        GameOver = false;
+        GamePaused = false;
+        
+        var levelData = _levelLoader.LoadLevelData("level1");
+        _player.Lives = levelData.Player.Lives;
+        OnPropertyChanged(nameof(Lives));
+        MapObject[,] map = _mapLoader.LoadMap(levelData.Map);
+        InitPoints(map, levelData.Points);
+        ResetEntities();
+    }
+
+    [RelayCommand]
+    private void Save()
+    {
+        
+    }
+
+    [RelayCommand]
+    private void Exit()
+    {
+        
+    }
+    
+    
 }

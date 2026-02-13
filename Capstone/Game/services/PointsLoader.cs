@@ -12,6 +12,7 @@ public class PointsLoader
     /**
      * Load the points from an array of mapObjects
      * map : Map of the current level
+     * data : The data to create the points
      * return : A list of the points
      */
     public List<Point> LoadPoints(MapObject[,] map, PointsData data)

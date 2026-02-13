@@ -13,12 +13,14 @@ public abstract class Enemy : Entity
     private readonly int[] _initialPosition;
     private readonly int[] _spawnPosition;
     public EnemyState State { get; set; }
+    public float ScaredTimeElapsed { get; set; }
     public string Name { get; private set; }
     protected IGoal Goal { get; set; }
     protected int LastDecisionRow { get; set; }
     protected int LastDecisionCol { get; set; }
     protected int TimeToGoOut;
     protected float ReleaseTimer;
+    
     
     protected Enemy(MapObject[,] map, EnemyData data) : base(map, data.Position, Direction.Left, data.Speed)
     {
@@ -104,6 +106,8 @@ public abstract class Enemy : Entity
      */
     public void Reset()
     {
+        LastDecisionRow = -1;
+        LastDecisionCol = -1;
         RowPos = _initialPosition[0];
         ColPos = _initialPosition[1];
         Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos with{X = Map[RowPos, ColPos].Tile.Pos.X };

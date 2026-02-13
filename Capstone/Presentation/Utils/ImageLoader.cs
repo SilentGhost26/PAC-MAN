@@ -2,7 +2,7 @@ using System;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
-namespace Capstone.Presentation;
+namespace Capstone.Presentation.Utils;
 
 public static class ImageLoader
 {

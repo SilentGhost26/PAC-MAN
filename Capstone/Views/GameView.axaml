@@ -20,7 +20,7 @@
         <!-- Pause section -->
         <StackPanel Margin="10"
                     Grid.Row="0" Grid.Column="0">
-            <Button Focusable="False" Command="{Binding OnPauseCommand}" IsEnabled="{Binding !GameOver}">
+            <Button Focusable="False" Command="{Binding PauseCommand}" IsEnabled="{Binding !GameOver}">
                 <PathIcon Data="{StaticResource LineHorizontal3Regular}"></PathIcon>
             </Button>
         </StackPanel>
@@ -104,6 +104,7 @@
                             FontWeight="Bold"
                             Foreground="Brown"
                             Background="{x:Null}"
+                            Command="{Binding PauseCommand}"
                             Focusable="False"/>
                     <Button Content="RESTART" HorizontalAlignment="Center"
                             FontFamily="RETROTECH"
@@ -111,6 +112,7 @@
                             FontWeight="Bold"
                             Foreground="Brown"
                             Background="{x:Null}"
+                            Command="{Binding RestartCommand}"
                             Focusable="False"/>
                     <Button Content="SAVE" HorizontalAlignment="Center"
                             FontFamily="RETROTECH"
@@ -118,6 +120,7 @@
                             FontWeight="Bold"
                             Foreground="Brown"
                             Background="{x:Null}"
+                            Command="{Binding SaveCommand}"
                             Focusable="False"/>
                     <Button Content="EXIT" HorizontalAlignment="Center"
                             FontFamily="RETROTECH"
@@ -125,6 +128,7 @@
                             FontWeight="Bold"
                             Foreground="Brown"
                             Background="{x:Null}"
+                            Command="{Binding ExitCommand}"
                             Focusable="False"/>
                 </StackPanel>
             </Border>
@@ -141,13 +145,25 @@
                         FontSize="32"
                         FontWeight="Bold"
                         Foreground="Brown"
-                        Background="{x:Null}"/>
+                        Background="{x:Null}"
+                        Command="{Binding SaveCommand}"
+                        Focusable="False"/>
                 <Button Content="RESTART" HorizontalAlignment="Center"
                         FontFamily="RETROTECH"
                         FontSize="32"
                         FontWeight="Bold"
                         Foreground="Brown"
-                        Background="{x:Null}"/>
+                        Background="{x:Null}"
+                        Focusable="False"
+                        Command="{Binding RestartCommand}"/>
+                <Button Content="EXIT" HorizontalAlignment="Center"
+                        FontFamily="RETROTECH"
+                        FontSize="32"
+                        FontWeight="Bold"
+                        Foreground="Brown"
+                        Background="{x:Null}"
+                        Focusable="False"
+                        Command="{Binding ExitCommand}"/>
             </StackPanel>
             <StackPanel Canvas.Left="120" Canvas.Top="430" IsVisible="{Binding GameReset}">
                 <TextBlock Text="Press Esc key"

@@ -9,38 +9,33 @@ namespace Capstone.Game.services;
 
 public class MapLoader
 {
-    public MapObject?[,] Map;
-    public int Width = 16;
-    public int Height = 16;
+    public const int Width  = 16;
+    public const int Height = 16;
     private readonly string _dataPath = "Game/Files/Maps/";
-
-    public MapLoader(string path)
-    {
-        _dataPath += $"{path}.csv";
-    }
     
     /**
      * Load the mapObjects from a map file
      */
-    public MapObject[,] LoadMap()
+    public MapObject[,] LoadMap(string path)
     {
         Vector2 position = new Vector2();
         position.X = 0;
         position.Y = 0;
+        MapObject?[,] map = new MapObject?[,] { };
         try
         {
-            string[] lines = File.ReadAllLines(_dataPath);
+            string[] lines = File.ReadAllLines($"{_dataPath}{path}.csv");
             string[] columns = lines[0].Split(",");
             
             
-            Map = new MapObject[lines.Length, columns.Length];
+            map = new MapObject[lines.Length, columns.Length];
             
             for (int i = 0; i < lines.Length; i++)
             {
                 string[] cols = lines[i].Split(",");
                 for (int j = 0; j < cols.Length; j++)
                 {
-                    Map[i, j] = MakeMapObject(cols[j], position);
+                    map[i, j] = MakeMapObject(cols[j], position);
                     position.X += Width;
                 }
                 position.X = 0;
@@ -52,7 +47,7 @@ public class MapLoader
             Console.WriteLine(e.Message);
         }
 
-        return Map;
+        return map;
     }
 
     /**

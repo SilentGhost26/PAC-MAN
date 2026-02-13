@@ -9,22 +9,25 @@ namespace Capstone.Game.services;
 
 public class LevelLoader
 {
-    private readonly string _dataPath = "Game/Files/levelData/";
-    public LevelData? LevelData { get; private set; }
+    private static LevelLoader _levelLoader;
+    private const string _dataPath = "Game/Files/levelData/";
 
-    public LevelLoader(string level)
+    public static LevelLoader GetLevelLoader()
     {
-        _dataPath += $"{level}.json";
-        LoadLevelData();
+        if (_levelLoader == null)
+        {
+            _levelLoader = new LevelLoader();
+        }
+
+        return _levelLoader;
     }
-    
     /**
      * Load the level data of the level data file
      */
-    private void LoadLevelData()
+    public LevelData? LoadLevelData(string level)
     {
-        string jsonData = File.ReadAllText(_dataPath);
-        LevelData = JsonSerializer.Deserialize<LevelData>(jsonData);
+        string jsonData = File.ReadAllText($"{_dataPath}{level}.json"); 
+        return JsonSerializer.Deserialize<LevelData>(jsonData);
     }
     
 }
