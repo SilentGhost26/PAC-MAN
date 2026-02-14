@@ -13,6 +13,6 @@ public interface IGoal
      * verifyObstacle : Func that verify if there is an obstacle based in a relative movement
      * return : The next direction to take
      */
-    public Direction ProcessGoal(Direction currentDirection, Direction pendingDirection, Vector2 goal, Func<int,int,bool> verifyObstacle);
+    public Direction ProcessGoal(Direction currentDirection, Vector2 goal, Func<int,int,bool> verifyObstacle);
     
 }

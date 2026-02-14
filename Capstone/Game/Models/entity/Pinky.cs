@@ -7,9 +7,7 @@ namespace Capstone.Game.Models.entity;
 
 public class Pinky : Enemy
 {
-    public Pinky(MapObject[,] map, EnemyData data) : base(map, data)
-    {
-    }
+    public Pinky(MapObject[,] map, EnemyData data) : base(map, data) { }
 
     public override void EvaluateGoal(GameContext context)
     {
@@ -17,7 +15,6 @@ public class Pinky : Enemy
         {
             return;
         }
-        
         if (State == EnemyState.Scared)
         {
             PendingDirection = GetRandomDirection();
@@ -42,7 +39,7 @@ public class Pinky : Enemy
                 break;
         }
 
-        PendingDirection = Goal.ProcessGoal(Direction, PendingDirection, goal.CentralPos, EvaluateObstacleOfPosition);
+        PendingDirection = Goal.ProcessGoal(Direction, goal.CentralPos, EvaluateObstacleOfPosition);
     }
 
     /* Evaluate the direction of the player to determinate what tile take

@@ -24,7 +24,6 @@ public class Blinky : Enemy
         {
             return;
         }
-        
         if (State == EnemyState.Scared)
         {
             PendingDirection = GetRandomDirection();
@@ -32,7 +31,7 @@ public class Blinky : Enemy
         }
         
         Player player = context.Player;
-        PendingDirection = Goal.ProcessGoal(Direction, PendingDirection, player.Tile.CentralPos, EvaluateObstacleOfPosition);
+        PendingDirection = Goal.ProcessGoal(Direction, player.Tile.CentralPos, EvaluateObstacleOfPosition);
     }
 
     public override void Update(float deltaTime)

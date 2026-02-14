@@ -18,7 +18,6 @@ public class Inky : Enemy
         {
             return;
         }
-        
         if (State == EnemyState.Scared)
         {
             PendingDirection = GetRandomDirection();
@@ -33,7 +32,7 @@ public class Inky : Enemy
 
         Vector2 goal = new Vector2(playerPos.X - xPos, playerPos.Y - yPos);
 
-        PendingDirection = Goal.ProcessGoal(Direction, PendingDirection, goal, EvaluateObstacleOfPosition);
+        PendingDirection = Goal.ProcessGoal(Direction, goal, EvaluateObstacleOfPosition);
     }
     
     public override void Update(float deltaTime)

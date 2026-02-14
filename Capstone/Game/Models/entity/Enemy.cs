@@ -25,9 +25,10 @@ public abstract class Enemy : Entity, ICollidable
         {
             if (value is EnemyState.Scared && value != _state)
             {
-                PendingDirection = GetReverseDirection(Direction);
+                Direction = GetReverseDirection(Direction);
             }
-
+            LastDecisionRow = -1;
+            LastDecisionCol = -1;
             _state = value;
         }
     }

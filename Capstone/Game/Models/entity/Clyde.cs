@@ -23,7 +23,6 @@ public class Clyde : Enemy
         {
             return;
         }
-        
         if (State == EnemyState.Scared)
         {
             PendingDirection = GetRandomDirection();
@@ -39,7 +38,7 @@ public class Clyde : Enemy
         
         if (detectableSpace.FillContains(playerPoint))
         {
-            PendingDirection = Goal.ProcessGoal(Direction, PendingDirection, playerPos, EvaluateObstacleOfPosition);
+            PendingDirection = Goal.ProcessGoal(Direction, playerPos, EvaluateObstacleOfPosition);
         }
         else
         {
