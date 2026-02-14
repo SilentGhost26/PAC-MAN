@@ -1,5 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using Avalonia;
 using Capstone.Game.Data;
 using Capstone.Game.enums;
 using Capstone.Game.Models.goal;
@@ -8,18 +12,32 @@ using Capstone.Game.Utils;
 
 namespace Capstone.Game.Models.entity;
 
-public abstract class Enemy : Entity
+public abstract class Enemy : Entity, ICollidable
 {
     private readonly int[] _initialPosition;
     private readonly int[] _spawnPosition;
-    public EnemyState State { get; set; }
-    public float ScaredTimeElapsed { get; set; }
+    private EnemyState _state;
+    
+    public EnemyState State
+    {
+        get => _state;
+        set
+        {
+            if (value is EnemyState.Scared && value != _state)
+            {
+                PendingDirection = GetReverseDirection(Direction);
+            }
+
+            _state = value;
+        }
+    }
     public string Name { get; private set; }
     protected IGoal Goal { get; set; }
     protected int LastDecisionRow { get; set; }
     protected int LastDecisionCol { get; set; }
     protected int TimeToGoOut;
     protected float ReleaseTimer;
+    protected bool IsLocked;
     
     
     protected Enemy(MapObject[,] map, EnemyData data) : base(map, data.Position, Direction.Left, data.Speed)
@@ -112,6 +130,31 @@ public abstract class Enemy : Entity
         ColPos = _initialPosition[1];
         Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos with{X = Map[RowPos, ColPos].Tile.Pos.X };
         Direction = Direction.Left;
+        State = EnemyState.Alive;
         PendingDirection = Direction.None;
+    }
+    
+    protected Direction GetRandomDirection()
+    {
+        var directions = Enum.GetValues<Direction>().ToList();
+        directions.Remove(Direction);
+        directions.Remove(GetReverseDirection(Direction));
+
+        int randIndex = new Random().Next(directions.Count);
+        return directions[randIndex];
+    }
+
+    public Rect GetBounds() 
+    {
+        float width = Tile.Width / 2;
+        float height = Tile.Height / 2;
+        float x = Tile.CentralPos.X - width / 2;
+        float y = Tile.CentralPos.Y - height / 2;
+        
+        return new Rect(x, y, width, height);
+    } 
+    public bool CollidesWith(ICollidable collidable)
+    {
+        return GetBounds().Intersects(collidable.GetBounds());
     }
 }

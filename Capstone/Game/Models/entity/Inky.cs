@@ -1,5 +1,6 @@
 using System.Numerics;
 using Capstone.Game.Data;
+using Capstone.Game.enums;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
 
@@ -13,6 +14,17 @@ public class Inky : Enemy
 
     public override void EvaluateGoal(GameContext context)
     {
+        if (LastDecisionRow == RowPos && LastDecisionCol == ColPos)
+        {
+            return;
+        }
+        
+        if (State == EnemyState.Scared)
+        {
+            PendingDirection = GetRandomDirection();
+            return;
+        }
+        
         Vector2 playerPos = context.Player.Tile.CentralPos;
         Vector2 blinkyPos = context.Blinky.Tile.CentralPos;
 

@@ -1,11 +1,13 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Capstone.Game.Data;
 using Capstone.Game.enums;
+using Capstone.Game.Models;
 using Capstone.Game.Models.entity;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.services;
@@ -29,10 +31,12 @@ public partial class GameViewModel : ViewModelBase
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch;
     private TimeSpan _lastUpdate;
-    private MapLoader _mapLoader;
-    private MapRenderer _mapRenderer;
+    private readonly MapLoader _mapLoader;
+    private readonly MapRenderer _mapRenderer;
     private readonly LevelLoader _levelLoader;
-    private PointsLoader _pointsLoader;
+    private PointHandler _pointHandler;
+    private readonly PointsLoader _pointsLoader;
+    private readonly EnemyHandler _enemyHandler;
     
     private GameContext _gameContext;
     
@@ -51,7 +55,7 @@ public partial class GameViewModel : ViewModelBase
     public int Lives => _player.Lives;
     public ObservableCollection<GameObject> GameObjects { get; set; }
     public ObservableCollection<PointRender> Points { get; set; }
-    public ObservableCollection<GameObject> Entities { get; set; }
+    public ObservableCollection<EntityRender> Entities { get; set; }
 
     public GameViewModel()
     {
@@ -60,13 +64,16 @@ public partial class GameViewModel : ViewModelBase
         _levelLoader = LevelLoader.GetLevelLoader();
         _mapLoader = new MapLoader();
         _pointsLoader = new PointsLoader();
+        _enemyHandler = new EnemyHandler();
+        _enemyHandler.EnemyCollided += OnEnemyCollided;
+        
         _mapRenderer = new MapRenderer();
         
         var levelData = _levelLoader.LoadLevelData("level1");
         MapObject[,] map = _mapLoader.LoadMap(levelData.Map);
         
         GameObjects = new ObservableCollection<GameObject>(_mapRenderer.RenderMap(map));
-        Entities = new ObservableCollection<GameObject>();
+        Entities = new ObservableCollection<EntityRender>();
         
         _player = new Player(map, levelData.Player);
         _blinky = new Blinky(map, levelData.Enemies[0]);
@@ -74,16 +81,15 @@ public partial class GameViewModel : ViewModelBase
         _inky = new Inky(map, levelData.Enemies[2]);
         _clyde = new Clyde(map, levelData.Enemies[3]);
         
+        _enemyHandler.AddEnemy(_blinky);
+        _enemyHandler.AddEnemy(_pinky);
+        _enemyHandler.AddEnemy(_inky);
+        _enemyHandler.AddEnemy(_clyde);
+        
         _playerRender = new PlayerRender(_player);
-        _blinkyRender = new EnemyRender(_blinky);
-        _pinkyRender = new EnemyRender(_pinky);
-        _inkyRender = new EnemyRender(_inky);
-        _clydeRender = new EnemyRender(_clyde);
         Entities.Add(_playerRender);
-        Entities.Add(_blinkyRender);
-        Entities.Add(_pinkyRender);
-        Entities.Add(_inkyRender);
-        Entities.Add(_clydeRender);
+        LoadEnemyRenders();
+        
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(TimeBetweenFrames);
         _timer.Tick += TimerTick;
@@ -95,7 +101,9 @@ public partial class GameViewModel : ViewModelBase
     private void InitPoints(MapObject[,] map, PointsData data)
     {
         Points = new ObservableCollection<PointRender>();
-        var points = _pointsLoader.LoadPoints(map, data);
+        _pointHandler = new PointHandler(_pointsLoader.LoadPoints(map, data));
+        _pointHandler.PointEaten += OnPointEaten;
+        var points = _pointHandler.Points;
         foreach (var point in points)
         {
             Points.Add(new PointRender(point));
@@ -119,52 +127,50 @@ public partial class GameViewModel : ViewModelBase
             return;
         }
         _player.Update();
-        _blinky.EvaluateGoal(_gameContext);
-        _pinky.EvaluateGoal(_gameContext);
-        _inky.EvaluateGoal(_gameContext);
-        _clyde.EvaluateGoal(_gameContext);
-        _blinky.Update();
-        _pinky.Update();
-        _inky.Update();
-        _clyde.Update();
-       
-        _playerRender.Update();
-        _blinkyRender.Update();
-        _pinkyRender.Update();
-        _inkyRender.Update();
-        _clydeRender.Update();
-        VerifyPointCollision();
-        VerifyEnemyCollision();
+        _enemyHandler.EvaluateGoal(_gameContext);
+        _enemyHandler.UpdateEnemies(deltaTime);
+        _pointHandler.TryEatPoint(_player);
+        _enemyHandler.EvaluateEnemyCollision(_player);
+        UpdateEntityRenders();
     }
-    
-    
 
-    private void VerifyPointCollision()
+    private void LoadEnemyRenders()
     {
-        foreach (var point in Points)
+        var enemies = _enemyHandler.Enemies;
+        foreach (var enemy in enemies)
         {
-            if (point.CollidesWith(_playerRender))
-            {
-                Score += point.Point.PointValue;
-                Points.Remove(point);
-                if (point.Point.Type == PointType.PowerUp)
-                {
-                    _pinky.State = EnemyState.Scared;
-                    _blinky.State = EnemyState.Scared;
-                    _inky.State = EnemyState.Scared;
-                    _clyde.State = EnemyState.Scared;
-                }
-                break;
-            }
+            Entities.Add(new EnemyRender(enemy));
         }
     }
 
-    private void VerifyEnemyCollision()
+    private void UpdateEntityRenders()
     {
-        if (_blinkyRender.CollidesWith(_playerRender)
-            || _pinkyRender.CollidesWith(_playerRender)
-            || _inkyRender.CollidesWith(_playerRender)
-            || _clydeRender.CollidesWith(_playerRender))
+        foreach (var entityRender in Entities)
+        {
+            entityRender.Update();
+        }
+    }
+    
+    private void OnPointEaten(Point point)
+    {
+        var pointRender = Points.FirstOrDefault(p => p.Point == point);
+
+        if (pointRender == null)
+        {
+            return;
+        }
+
+        Points.Remove(pointRender);
+        Score += point.PointValue;
+        if (point.Type == PointType.PowerUp)
+        {
+            _enemyHandler.SetScared();
+        }
+    }
+
+    private void OnEnemyCollided(Enemy enemy)
+    {
+        if (enemy.State == EnemyState.Alive)
         {
             _player.Lives--;
             if (_player.Lives == 0)
@@ -222,10 +228,12 @@ public partial class GameViewModel : ViewModelBase
         if (_timer.IsEnabled)
         {
             _timer.Stop();
+            _stopwatch.Stop();
             GamePaused = true;
         }
         else
         {
+            _stopwatch.Start();
             _timer.Start();
             GamePaused = false;
         }
@@ -237,7 +245,7 @@ public partial class GameViewModel : ViewModelBase
         Score = 0;
         GameOver = false;
         GamePaused = false;
-        
+        _stopwatch.Reset();
         var levelData = _levelLoader.LoadLevelData("level1");
         _player.Lives = levelData.Player.Lives;
         OnPropertyChanged(nameof(Lives));

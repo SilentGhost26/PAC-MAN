@@ -4,7 +4,7 @@ using Capstone.Game.enums;
 
 namespace Capstone.Game.Models;
 
-public class Point
+public class Point : ICollidable
 {
     public Tile Tile { get; private set; }
     public int PointValue { get; set; }
@@ -17,5 +17,11 @@ public class Point
         PointValue = pointValue;
         Type = type;
     }
-    
+
+    public Rect GetBounds() => new Rect(Tile.Pos.X, Tile.Pos.Y, Tile.Width, Tile.Height);
+
+    public bool CollidesWith(ICollidable collidable)
+    {
+        return GetBounds().Intersects(collidable.GetBounds());
+    }
 }

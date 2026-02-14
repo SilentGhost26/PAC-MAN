@@ -20,6 +20,17 @@ public class Blinky : Enemy
 
     public override void EvaluateGoal(GameContext context)
     {
+        if (LastDecisionRow == RowPos && LastDecisionCol == ColPos)
+        {
+            return;
+        }
+        
+        if (State == EnemyState.Scared)
+        {
+            PendingDirection = GetRandomDirection();
+            return;
+        }
+        
         Player player = context.Player;
         PendingDirection = Goal.ProcessGoal(Direction, PendingDirection, player.Tile.CentralPos, EvaluateObstacleOfPosition);
     }

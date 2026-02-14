@@ -13,6 +13,17 @@ public class Pinky : Enemy
 
     public override void EvaluateGoal(GameContext context)
     {
+        if (LastDecisionRow == RowPos && LastDecisionCol == ColPos)
+        {
+            return;
+        }
+        
+        if (State == EnemyState.Scared)
+        {
+            PendingDirection = GetRandomDirection();
+            return;
+        }
+        
         Player player = context.Player;
         Tile goal = player.Tile;
         switch (player.Direction)

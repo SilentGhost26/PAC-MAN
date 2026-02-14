@@ -11,7 +11,7 @@ using Capstone.Presentation.Utils;
 
 namespace Capstone.Presentation.Render;
 
-public class EnemyRender : GameObject, ICollidable
+public class EnemyRender : EntityRender
 {
     public Enemy Enemy { get; }
     
@@ -71,7 +71,7 @@ public class EnemyRender : GameObject, ICollidable
         };
     }
     
-    public void Update()
+    public override void Update()
     {
         if (!_timer.IsEnabled)
         {
@@ -80,16 +80,6 @@ public class EnemyRender : GameObject, ICollidable
         X = Enemy.Tile.Pos.X;
         Y = Enemy.Tile.Pos.Y;
     }
-
-    public Rect GetBounds() 
-    {
-        float width = Width / 2;
-        float height = Height / 2;
-        float x = Enemy.Tile.CentralPos.X - width / 2;
-        float y = Enemy.Tile.CentralPos.Y - height / 2;
-        
-        return new Rect(x, y, width, height);
-    } 
     
     private void UpdateFrame(object? sender, EventArgs e)
     {
@@ -102,10 +92,5 @@ public class EnemyRender : GameObject, ICollidable
             _frameCounter = 0;
         }
         OnPropertyChanged(nameof(Image));
-    }
-    
-    public bool CollidesWith(ICollidable collidable)
-    {
-        return GetBounds().Intersects(collidable.GetBounds());
     }
 }

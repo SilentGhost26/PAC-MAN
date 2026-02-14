@@ -1,11 +1,12 @@
 using System.Numerics;
+using Avalonia;
 using Capstone.Game.Data;
 using Capstone.Game.enums;
 using Capstone.Game.Models.mapObjects;
 
 namespace Capstone.Game.Models.entity;
 
-public class Player : Entity
+public class Player : Entity, ICollidable
 {
     
     public int Lives { get; set; }
@@ -31,5 +32,13 @@ public class Player : Entity
         Direction = Direction.Right;
         PendingDirection = Direction.None;
     }
-    
+    public Rect GetBounds()
+    {
+        float width = Tile.Width / 2;
+        float height = Tile.Height / 2;
+        float x = Tile.CentralPos.X - width / 2;
+        float y = Tile.CentralPos.Y - height / 2;
+        
+        return new Rect(x, y, width, height);
+    } 
 }

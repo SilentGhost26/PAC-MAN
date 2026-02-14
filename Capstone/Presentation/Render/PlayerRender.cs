@@ -9,7 +9,7 @@ using Capstone.Presentation.Utils;
 
 namespace Capstone.Presentation.Render;
 
-public class PlayerRender : GameObject, ICollidable
+public class PlayerRender : EntityRender
 {
     public Player Player { get; }
     private List<Bitmap> _frames;
@@ -30,17 +30,7 @@ public class PlayerRender : GameObject, ICollidable
         _timer.Tick += UpdateFrame;
     }
 
-    public Rect GetBounds()
-    {
-        float width = Width / 2;
-        float height = Height / 2;
-        float x = Player.Tile.CentralPos.X - width / 2;
-        float y = Player.Tile.CentralPos.Y - height / 2;
-        
-        return new Rect(x, y, width, height);
-    } 
-
-    public void Update()
+    public override void Update()
     {
         if (!_timer.IsEnabled)
         {

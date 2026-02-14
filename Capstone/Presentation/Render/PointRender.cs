@@ -6,7 +6,7 @@ using Point = Capstone.Game.Models.Point;
 
 namespace Capstone.Presentation.Render;
 
-public class PointRender : GameObject, ICollidable
+public class PointRender : GameObject
 {
     public Point Point { get; }
     
@@ -19,14 +19,7 @@ public class PointRender : GameObject, ICollidable
         Height = point.Tile.Height;
         LoadFrame();
     }
-
-    public Rect GetBounds() => new Rect(X, Y, Width, Height);
-
-    public bool CollidesWith(ICollidable collidable)
-    {
-        return GetBounds().Intersects(collidable.GetBounds());
-    }
-
+    
     private void LoadFrame()
     {
         Image = Point.Type switch
