@@ -9,7 +9,8 @@ public abstract class Entity
     public Tile Tile { get; set; }
     public Direction Direction { get; set; }
     public Direction PendingDirection { get; set; }
-    public int Speed { get; protected set; }
+    public readonly int Speed;
+    public int SpeedModifier { get; set; }
     public int RowPos { get; protected set; }
     public int ColPos { get; protected set; }
     protected readonly MapObject[,]? Map;
@@ -250,19 +251,20 @@ public abstract class Entity
      */
     public void Move()
     {
+        int finalSpeed = SpeedModifier <= -Speed ? Speed : Speed + SpeedModifier;
         switch (Direction)
         {
             case Direction.Down:
-                Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y + Speed };
+                Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y + finalSpeed };
                 break;
             case Direction.Left:
-                Tile.Pos = Tile.Pos with { X = Tile.Pos.X - Speed };
+                Tile.Pos = Tile.Pos with { X = Tile.Pos.X - finalSpeed };
                 break;
             case Direction.Up:
-                Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y - Speed };
+                Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y - finalSpeed };
                 break;
             case Direction.Right:
-                Tile.Pos = Tile.Pos with { X = Tile.Pos.X + Speed };
+                Tile.Pos = Tile.Pos with { X = Tile.Pos.X + finalSpeed };
                 break;
         }
     }

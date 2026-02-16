@@ -59,6 +59,7 @@ public class EnemyHandler
                 if (enemy.State != EnemyState.Dead)
                 {
                     enemy.State = EnemyState.Alive;
+                    enemy.SpeedModifier = 0;
                 }
             });
         }
@@ -100,6 +101,7 @@ public class EnemyHandler
         {
             if (enemy.State == EnemyState.Alive)
             {
+                enemy.SpeedModifier = -1;
                 enemy.State = EnemyState.Scared;
             }
             _scaredTimeElapsed = 0;
@@ -122,7 +124,6 @@ public class EnemyHandler
     {
         _initialTimeElapsed = 0;
         _lastTimeCalculated = 0;
-        Console.WriteLine(_initialTimeElapsed);
         foreach (var enemy in Enemies)
         {
             enemy.Reset();

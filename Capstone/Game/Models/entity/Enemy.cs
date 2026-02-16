@@ -142,6 +142,7 @@ public abstract class Enemy : Entity, ICollidable
         State = EnemyState.Alive;
         PendingDirection = Direction.None;
         CanMove = DefaultMovementState;
+        SpeedModifier = 0;
     }
     
     protected Direction GetRandomDirection()
@@ -233,6 +234,7 @@ public abstract class Enemy : Entity, ICollidable
         {
             LastDecisionRow = RowPos;
             LastDecisionCol = ColPos;
+            SpeedModifier = 0;
             IsLocked = true;
             State = EnemyState.Alive;
         }

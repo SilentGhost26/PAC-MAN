@@ -182,6 +182,7 @@ public partial class GameViewModel : ViewModelBase
         if (enemy.State == EnemyState.Scared)
         {
             enemy.State = EnemyState.Dead;
+            enemy.SpeedModifier = 5;
             Score += PhantomValue;
         }
     }
