@@ -85,9 +85,13 @@ public class EnemyRender : EntityRender
     {
         var state = _frames.Any(d => d.Key == Enemy.State) ? Enemy.State : EnemyState.Alive;
         var images = _frames[state][Enemy.Direction];
+        if (images.Count <= _frameCounter)
+        {
+            _frameCounter = 0;
+        }
         Image = images[_frameCounter];
         _frameCounter++;
-        if (_frameCounter >= 2)
+        if (_frameCounter >= images.Count)
         {
             _frameCounter = 0;
         }

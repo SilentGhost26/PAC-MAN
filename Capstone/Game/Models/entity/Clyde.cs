@@ -15,17 +15,14 @@ public class Clyde : Enemy
     public Clyde(MapObject[,] map, EnemyData data) : base(map, data)
     {
         State = EnemyState.Alive;
+        IsLocked = true;
+        DoorPos = Map[data.DoorPosition[0], data.DoorPosition[1]].Tile.CentralPos;
     }
 
     public override void EvaluateGoal(GameContext context)
     {
-        if (LastDecisionRow == RowPos && LastDecisionCol == ColPos)
+        if (!IsPossibleEvaluateGoal())
         {
-            return;
-        }
-        if (State == EnemyState.Scared)
-        {
-            PendingDirection = GetRandomDirection();
             return;
         }
         
@@ -44,13 +41,12 @@ public class Clyde : Enemy
         {
             PendingDirection = GetRandomDirection();
         }
-
     }
     
-
-    public override void Update(float deltaTime)
+    public override void Reset()
     {
-        ReleaseTimer += deltaTime;
-        Update();
+        base.Reset();
+        IsLocked = true;
+        CanMove = false;
     }
 }

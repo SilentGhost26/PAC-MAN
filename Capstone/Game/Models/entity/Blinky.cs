@@ -15,18 +15,15 @@ public class Blinky : Enemy
     public Blinky(MapObject[,] map, EnemyData data) : base(map, data)
     {
         State = EnemyState.Alive;
+        IsLocked = false;
+        DoorPos = Map[data.DoorPosition[0], data.DoorPosition[1]].Tile.CentralPos;
     }
     
 
     public override void EvaluateGoal(GameContext context)
     {
-        if (LastDecisionRow == RowPos && LastDecisionCol == ColPos)
+        if (!IsPossibleEvaluateGoal())
         {
-            return;
-        }
-        if (State == EnemyState.Scared)
-        {
-            PendingDirection = GetRandomDirection();
             return;
         }
         
@@ -34,9 +31,10 @@ public class Blinky : Enemy
         PendingDirection = Goal.ProcessGoal(Direction, player.Tile.CentralPos, EvaluateObstacleOfPosition);
     }
 
-    public override void Update(float deltaTime)
+    public override void Reset()
     {
-        ReleaseTimer += deltaTime;
-        Update();
+        base.Reset();
+        IsLocked = false;
+        CanMove = true;
     }
 }

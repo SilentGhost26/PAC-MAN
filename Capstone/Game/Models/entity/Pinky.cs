@@ -7,17 +7,17 @@ namespace Capstone.Game.Models.entity;
 
 public class Pinky : Enemy
 {
-    public Pinky(MapObject[,] map, EnemyData data) : base(map, data) { }
+    public Pinky(MapObject[,] map, EnemyData data) : base(map, data)
+    {
+        State = EnemyState.Alive;
+        IsLocked = true;
+        DoorPos = Map[data.DoorPosition[0], data.DoorPosition[1]].Tile.CentralPos;
+    }
 
     public override void EvaluateGoal(GameContext context)
     {
-        if (LastDecisionRow == RowPos && LastDecisionCol == ColPos)
+        if (!IsPossibleEvaluateGoal())
         {
-            return;
-        }
-        if (State == EnemyState.Scared)
-        {
-            PendingDirection = GetRandomDirection();
             return;
         }
         
@@ -41,7 +41,7 @@ public class Pinky : Enemy
 
         PendingDirection = Goal.ProcessGoal(Direction, goal.CentralPos, EvaluateObstacleOfPosition);
     }
-
+    
     /* Evaluate the direction of the player to determinate what tile take
      * player : the player object
      * movRow : Relative movement in the rows
@@ -59,9 +59,10 @@ public class Pinky : Enemy
         return player.Tile;
     }
     
-    public override void Update(float deltaTime)
+    public override void Reset()
     {
-        ReleaseTimer += deltaTime;
-        Update();
+        base.Reset();
+        IsLocked = true;
+        CanMove = false;
     }
 }

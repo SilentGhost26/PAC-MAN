@@ -14,32 +14,40 @@
       "Position": [11,14],
       "SpawnPosition" : [14,14],
       "Direction" : "left",
+      "CanMove" : true,
       "Size": [30,30],
-      "Speed" : 3
+      "Speed" : 3,
+      "DoorPosition" : [12,13]
     },
     {
       "Name" : "pinky",
-      "Position" : [1,26],
+      "Position" : [14,12],
       "SpawnPosition" : [14,14],
       "Direction" : "up",
+      "CanMove" : false,
       "Size": [30,30],
-      "Speed" : 3
+      "Speed" : 3,
+      "DoorPosition" : [12,13]
     },
     {
       "Name": "inky",
-      "Position": [1,6],
+      "Position": [14,14],
       "SpawnPosition" : [14,14],
       "Direction" : "down",
+      "CanMove" : false,
       "Size": [30,30],
-      "Speed" : 3
+      "Speed" : 3,
+      "DoorPosition" : [12,13]
       },
       {
         "Name": "clyde",
-        "Position": [1,4],
+        "Position": [14,16],
         "SpawnPosition" : [14,14],
         "Direction": "up",
+        "CanMove" : false,
         "Size": [30,30],
-        "Speed" : 3
+        "Speed" : 3,
+        "DoorPosition" : [12,13]
       }
   ],
   "Points" : 
@@ -76,8 +84,7 @@
         [23,1]
       ],
       "Size": [15,15],
-      "Value" : 50,
-      "PhantomValue" : 200
+      "Value" : 50
     }
   }
 }

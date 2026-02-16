@@ -11,6 +11,8 @@ namespace Capstone.Game.services;
 public class EnemyHandler
 {
     private float _scaredTimeElapsed;
+    private float _initialTimeElapsed;
+    private float _lastTimeCalculated;
     private const float ScaredDuration = 8f;
     private bool _scaredActive;
     public readonly List<Enemy> Enemies;
@@ -20,6 +22,7 @@ public class EnemyHandler
     public EnemyHandler()
     {
         _scaredTimeElapsed = 0;
+        _initialTimeElapsed = 0;
         _scaredActive = false;
         Enemies = new List<Enemy>();
     }
@@ -32,6 +35,7 @@ public class EnemyHandler
     public void UpdateEnemies(float deltaTime)
     {
         EvaluateScaredMode(deltaTime);
+        EvaluateInitialTimeElapsed(deltaTime);
         foreach (var enemy in Enemies)
         {
             enemy.Update();
@@ -50,8 +54,36 @@ public class EnemyHandler
         {
             _scaredActive = false;
             _scaredTimeElapsed = 0;
-            Enemies.ForEach(enemy => enemy.State = EnemyState.Alive);
+            Enemies.ForEach(enemy =>
+            {
+                if (enemy.State != EnemyState.Dead)
+                {
+                    enemy.State = EnemyState.Alive;
+                }
+            });
         }
+    }
+
+    private void EvaluateInitialTimeElapsed(float deltaTime)
+    {
+         if (Enemies.All(enemy => enemy.CanMove))
+         {
+             return;
+         }
+
+         _initialTimeElapsed += deltaTime;
+         if ((int) _initialTimeElapsed % 5 == 0 && (_initialTimeElapsed - _lastTimeCalculated) > 1)
+         {
+             _lastTimeCalculated = _initialTimeElapsed;
+             foreach (var enemy in Enemies)
+             {
+                 if (!enemy.CanMove)
+                 {
+                     enemy.CanMove = true;
+                     break;
+                 }
+             }
+         }
     }
 
     public void EvaluateGoal(GameContext gameContext)
@@ -66,7 +98,10 @@ public class EnemyHandler
     {
         foreach (var enemy in Enemies)
         {
-            enemy.State = EnemyState.Scared;
+            if (enemy.State == EnemyState.Alive)
+            {
+                enemy.State = EnemyState.Scared;
+            }
             _scaredTimeElapsed = 0;
             _scaredActive = true;
         }
@@ -80,6 +115,17 @@ public class EnemyHandler
             {
                 EnemyCollided.Invoke(enemy);
             }
+        }
+    }
+
+    public void ResetEnemies()
+    {
+        _initialTimeElapsed = 0;
+        _lastTimeCalculated = 0;
+        Console.WriteLine(_initialTimeElapsed);
+        foreach (var enemy in Enemies)
+        {
+            enemy.Reset();
         }
     }
 }

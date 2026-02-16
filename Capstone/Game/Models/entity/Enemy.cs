@@ -14,8 +14,11 @@ namespace Capstone.Game.Models.entity;
 
 public abstract class Enemy : Entity, ICollidable
 {
-    private readonly int[] _initialPosition;
-    private readonly int[] _spawnPosition;
+    protected readonly int[] _initialPosition;
+    protected readonly int[] _spawnPosition;
+    protected readonly bool DefaultMovementState;
+    protected Vector2 DoorPos;
+        
     private EnemyState _state;
     
     public EnemyState State
@@ -33,11 +36,10 @@ public abstract class Enemy : Entity, ICollidable
         }
     }
     public string Name { get; private set; }
+    public bool CanMove { get; set; }
     protected IGoal Goal { get; set; }
     protected int LastDecisionRow { get; set; }
     protected int LastDecisionCol { get; set; }
-    protected int TimeToGoOut;
-    protected float ReleaseTimer;
     protected bool IsLocked;
     
     
@@ -51,6 +53,8 @@ public abstract class Enemy : Entity, ICollidable
         Goal = new GoalManager(Tile, 32, 32, GetReverseDirection(Direction));
         Tile.CentralPos = Tile.CentralPos with { X = Map[RowPos, ColPos].Tile.Pos.X };
         Name = data.Name;
+        DefaultMovementState = data.CanMove;
+        CanMove = DefaultMovementState;
         LastDecisionRow = -1;
         LastDecisionCol = -1;
     }
@@ -60,12 +64,15 @@ public abstract class Enemy : Entity, ICollidable
      * context : Context of the game, includes the player and different type of enemies
      */
     public abstract void EvaluateGoal(GameContext context);
-    
-    /**
-     * Updates the enemy
-     * deltaTime : Time between frames
-     */
-    public abstract void Update(float deltaTime);
+
+    public override void Update()
+    {
+        if (CanMove)
+        {
+            base.Update();
+            EvaluateInHousePosition();
+        }
+    }
     
     /**
      * Get the reverse direction of the parameter
@@ -120,10 +127,11 @@ public abstract class Enemy : Entity, ICollidable
         }
     }
 
+
     /**
      * Reset the enemy to initial position
      */
-    public void Reset()
+    public virtual void Reset()
     {
         LastDecisionRow = -1;
         LastDecisionCol = -1;
@@ -133,6 +141,7 @@ public abstract class Enemy : Entity, ICollidable
         Direction = Direction.Left;
         State = EnemyState.Alive;
         PendingDirection = Direction.None;
+        CanMove = DefaultMovementState;
     }
     
     protected Direction GetRandomDirection()
@@ -157,5 +166,75 @@ public abstract class Enemy : Entity, ICollidable
     public bool CollidesWith(ICollidable collidable)
     {
         return GetBounds().Intersects(collidable.GetBounds());
+    }
+
+    protected override bool EvaluateObstacleOfPosition(int movRow, int movCol)
+    {
+        if (!VerifyLimits(movRow, movCol))
+        {
+            return true;
+        }
+        int row = RowPos + movRow;
+        int col = ColPos + movCol;
+        if (Map[row, col] is Obstacle obstacle)
+        {
+            if ((State == EnemyState.Dead && obstacle.Type == WallType.Door && !IsLocked) 
+                || (State == EnemyState.Alive && obstacle.Type == WallType.Door && IsLocked))
+            {
+                return false;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    protected bool IsPossibleEvaluateGoal()
+    {
+        if (LastDecisionRow == RowPos && LastDecisionCol == ColPos)
+        {
+            return false;
+        }
+        if (State == EnemyState.Scared)
+        {
+            PendingDirection = GetRandomDirection();
+            return false;
+        }
+
+        if (State == EnemyState.Dead )
+        {
+            PendingDirection = Goal.ProcessGoal(Direction, Map[_spawnPosition[0], _spawnPosition[1]].Tile.CentralPos, EvaluateObstacleOfPosition);
+            return false;
+        }
+        if (IsLocked)
+        {
+            PendingDirection = Goal.ProcessGoal(Direction, DoorPos, EvaluateObstacleOfPosition);
+            return false;
+        }
+        return true;
+    }
+
+    private void EvaluateInHousePosition()
+    {
+        var mapObject = Map[RowPos, ColPos];
+        if (mapObject is Obstacle obstacle)
+        {
+            if (obstacle.Type == WallType.Door && !(LastDecisionRow == RowPos && LastDecisionCol == ColPos))
+            {
+                if (IsLocked && State == EnemyState.Alive)
+                {
+                    LastDecisionRow = RowPos;
+                    LastDecisionCol = ColPos;
+                    IsLocked = false;
+                }
+            }
+        }
+        
+        if (RowPos == _spawnPosition[0] && ColPos == _spawnPosition[1] && !(LastDecisionRow == RowPos && LastDecisionCol == ColPos))
+        {
+            LastDecisionRow = RowPos;
+            LastDecisionCol = ColPos;
+            IsLocked = true;
+            State = EnemyState.Alive;
+        }
     }
 }

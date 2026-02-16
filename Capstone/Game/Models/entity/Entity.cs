@@ -10,9 +10,9 @@ public abstract class Entity
     public Direction Direction { get; set; }
     public Direction PendingDirection { get; set; }
     public int Speed { get; protected set; }
-    public int RowPos { get; set; }
-    public int ColPos { get; set; }
-    protected MapObject[,]? Map;
+    public int RowPos { get; protected set; }
+    public int ColPos { get; protected set; }
+    protected readonly MapObject[,]? Map;
 
     protected Entity(MapObject[,] map, int[] initialPos, Direction direction, int speed)
     {

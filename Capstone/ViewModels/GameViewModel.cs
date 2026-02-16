@@ -2,7 +2,6 @@ using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
-using System.Threading.Tasks;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Capstone.Game.Data;
@@ -22,21 +21,24 @@ namespace Capstone.ViewModels;
 public partial class GameViewModel : ViewModelBase
 {
     private const int TimeBetweenFrames = 42;
+    private const int PhantomValue = 200;
     
     [ObservableProperty] private int _score;
     [ObservableProperty] private string _highScore;
     [ObservableProperty] private bool _gameOver;
     [ObservableProperty] private bool _gameReset;
     [ObservableProperty] private bool _gamePaused;
+    
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch;
     private TimeSpan _lastUpdate;
+    
     private readonly MapLoader _mapLoader;
-    private readonly MapRenderer _mapRenderer;
     private readonly LevelLoader _levelLoader;
-    private PointHandler _pointHandler;
     private readonly PointsLoader _pointsLoader;
+    private PointHandler _pointHandler;
     private readonly EnemyHandler _enemyHandler;
+    private readonly MapRenderer _mapRenderer;
     
     private GameContext _gameContext;
     
@@ -47,10 +49,6 @@ public partial class GameViewModel : ViewModelBase
     private Enemy _clyde;
     
     private readonly PlayerRender _playerRender;
-    private readonly EnemyRender _blinkyRender;
-    private readonly EnemyRender _pinkyRender;
-    private readonly EnemyRender _inkyRender;
-    private readonly EnemyRender _clydeRender;
 
     public int Lives => _player.Lives;
     public ObservableCollection<GameObject> GameObjects { get; set; }
@@ -180,6 +178,12 @@ public partial class GameViewModel : ViewModelBase
             OnPropertyChanged(nameof(Lives));
             ResetEntities();
         }
+
+        if (enemy.State == EnemyState.Scared)
+        {
+            enemy.State = EnemyState.Dead;
+            Score += PhantomValue;
+        }
     }
     
     public void OnKeyPressed(Key key)
@@ -213,10 +217,9 @@ public partial class GameViewModel : ViewModelBase
     private void ResetEntities()
     {
         _timer.Stop();
-        _clyde.Reset();
-        _blinky.Reset();
-        _inky.Reset();
-        _pinky.Reset();
+        _stopwatch.Reset();
+        _lastUpdate = _stopwatch.Elapsed;
+        _enemyHandler.ResetEnemies();
         _player.Reset();
         TimerTick(null, EventArgs.Empty);
         GameReset = true;
@@ -245,7 +248,6 @@ public partial class GameViewModel : ViewModelBase
         Score = 0;
         GameOver = false;
         GamePaused = false;
-        _stopwatch.Reset();
         var levelData = _levelLoader.LoadLevelData("level1");
         _player.Lives = levelData.Player.Lives;
         OnPropertyChanged(nameof(Lives));
