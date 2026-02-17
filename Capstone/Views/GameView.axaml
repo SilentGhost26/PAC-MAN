@@ -114,7 +114,7 @@
                             Background="{x:Null}"
                             Command="{Binding RestartCommand}"
                             Focusable="False"/>
-                    <Button Content="SAVE" HorizontalAlignment="Center"
+                    <Button Content="SAVE AND EXIT" HorizontalAlignment="Center"
                             FontFamily="RETROTECH"
                             FontSize="32"
                             FontWeight="Bold"
@@ -134,13 +134,13 @@
             </Border>
             
             
-            <StackPanel Canvas.Left="90" Canvas.Top="200" IsVisible="{Binding GameOver}">
+            <StackPanel Canvas.Left="90" Canvas.Top="200" IsVisible="{Binding GameOver}" ZIndex="2">
                 <TextBlock Text="GAME OVER"
                            FontFamily="RETROTECH"
                            FontSize="52"
                            FontWeight="Bold"
                            Foreground="LightPink"/>
-                <Button Content="SAVE" HorizontalAlignment="Center"
+                <Button Content="SAVE AND EXIT" HorizontalAlignment="Center"
                         FontFamily="RETROTECH"
                         FontSize="32"
                         FontWeight="Bold"
@@ -172,6 +172,89 @@
                            FontWeight="Bold"
                            Foreground="NavajoWhite"/>
             </StackPanel>
+            
+            <Border Canvas.Left="25" Canvas.Top="100" 
+                    IsVisible="{Binding ShowSaveDialog}"
+                    Width="400" Height="300" 
+                    Background="rgba(7, 12, 25, 0.95)"
+                    ZIndex="3" 
+                    CornerRadius="10"
+                    BorderBrush="LightPink"
+                    BorderThickness="2">
+                <StackPanel Margin="20" Spacing="15">
+                    
+                    <TextBlock Text="SAVE YOUR SCORE"
+                               FontFamily="RETROTECH"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="LightPink"
+                               HorizontalAlignment="Center"/>
+                    
+                    <StackPanel Orientation="Horizontal" 
+                                HorizontalAlignment="Center"
+                                Spacing="10">
+                        <TextBlock Text="SCORE:"
+                                   FontFamily="RETROTECH"
+                                   FontSize="20"
+                                   Foreground="NavajoWhite"/>
+                        <TextBlock Text="{Binding Score}"
+                                   FontFamily="RETROTECH"
+                                   FontSize="20"
+                                   Foreground="Yellow"/>
+                    </StackPanel>
+                    
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="ENTER YOUR NAME:"
+                                   FontFamily="RETROTECH"
+                                   FontSize="16"
+                                   Foreground="NavajoWhite"/>
+                        <TextBox Text="{Binding UserName, Mode=TwoWay}"
+                                 Watermark="Your name here..."
+                                 MaxLength="20"
+                                 FontSize="18"
+                                 Padding="10"
+                                 Background="#0f3460"
+                                 Foreground="White"
+                                 BorderBrush="LightPink"
+                                 Focusable="True"/>
+                        <TextBlock FontSize="12"
+                                   Foreground="Gray"
+                                   HorizontalAlignment="Right">
+                            <Run Text="Characters: "/>
+                            <Run Text="{Binding UserName.Length}"/>
+                            <Run Text="/20"/>
+                        </TextBlock>
+                    </StackPanel>
+                    
+                    <StackPanel Orientation="Horizontal" 
+                                HorizontalAlignment="Center"
+                                Spacing="15"
+                                Margin="0 20 0 0">
+                        <Button Content="SAVE"
+                                Command="{Binding ConfirmSaveCommand}"
+                                IsEnabled="{Binding CanSave}"
+                                FontFamily="RETROTECH"
+                                FontSize="20"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Background="#533483"
+                                Padding="30 10"
+                                CornerRadius="5"
+                                Focusable="False"/>
+                        <Button Content="CANCEL"
+                                Command="{Binding CancelSaveCommand}"
+                                FontFamily="RETROTECH"
+                                FontSize="20"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Background="#8b2635"
+                                Padding="30 10"
+                                CornerRadius="5"
+                                Focusable="False"/>
+                    </StackPanel>
+                    
+                </StackPanel>
+            </Border>
         </Canvas>
     </Grid>
 </UserControl>

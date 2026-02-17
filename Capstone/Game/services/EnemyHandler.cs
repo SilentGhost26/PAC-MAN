@@ -3,17 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using Capstone.Game.enums;
 using Capstone.Game.Models.entity;
-using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
 
 namespace Capstone.Game.services;
 
 public class EnemyHandler
 {
+    private const float TimeToRelease = 10f;
+    private const float ScaredDuration = 8f;
     private float _scaredTimeElapsed;
     private float _initialTimeElapsed;
     private float _lastTimeCalculated;
-    private const float ScaredDuration = 8f;
     private bool _scaredActive;
     public readonly List<Enemy> Enemies;
 
@@ -73,7 +73,7 @@ public class EnemyHandler
          }
 
          _initialTimeElapsed += deltaTime;
-         if ((int) _initialTimeElapsed % 5 == 0 && (_initialTimeElapsed - _lastTimeCalculated) > 1)
+         if ((int) _initialTimeElapsed % TimeToRelease == 0 && (_initialTimeElapsed - _lastTimeCalculated) > 1)
          {
              _lastTimeCalculated = _initialTimeElapsed;
              foreach (var enemy in Enemies)

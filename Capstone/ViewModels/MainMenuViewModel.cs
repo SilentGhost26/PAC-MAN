@@ -18,7 +18,7 @@ public partial class MainMenuViewModel : ViewModelBase
     [RelayCommand]
     public void OnPlay()
     {
-        _parent.CurrentPage = new GameViewModel();
+        _parent.CurrentPage = new GameViewModel(_parent);
     }
 
     [RelayCommand]

@@ -10,7 +10,7 @@
     <ItemGroup>
         <AvaloniaResource Include="Assets\**"/>
     </ItemGroup>
-
+    
     <ItemGroup>
         <PackageReference Include="Avalonia" Version="11.3.11"/>
         <PackageReference Include="Avalonia.Desktop" Version="11.3.11"/>
@@ -22,17 +22,19 @@
             <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
         </PackageReference>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.1"/>
+        <PackageReference Include="LibVLCSharp" Version="3.9.5" />
+        <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.3" />
     </ItemGroup>
 
     <ItemGroup>
-      <None Update="Files\Maps\Map1.csv">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
+        <None Update="Game\Files\db\**">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
       <None Update="Game\Files\Maps\Map1.csv">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>
       <None Update="Game\Files\levelData\level1.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>
     </ItemGroup>
 </Project>

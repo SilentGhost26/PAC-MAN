@@ -5,6 +5,7 @@ using System.Linq;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Capstone.Game.Data;
+using Capstone.Game.dto;
 using Capstone.Game.enums;
 using Capstone.Game.Models;
 using Capstone.Game.Models.entity;
@@ -22,80 +23,85 @@ public partial class GameViewModel : ViewModelBase
 {
     private const int TimeBetweenFrames = 42;
     private const int PhantomValue = 200;
-    
+
     [ObservableProperty] private int _score;
-    [ObservableProperty] private string _highScore;
+    [ObservableProperty] private int _highScore;
     [ObservableProperty] private bool _gameOver;
     [ObservableProperty] private bool _gameReset;
     [ObservableProperty] private bool _gamePaused;
-    
+    [ObservableProperty] private bool _showSaveDialog;
+    [ObservableProperty] private bool _canSave;
+    [ObservableProperty] private string _userName;
+
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch;
-    private TimeSpan _lastUpdate;
-    
     private readonly MapLoader _mapLoader;
     private readonly LevelLoader _levelLoader;
     private readonly PointsLoader _pointsLoader;
-    private PointHandler _pointHandler;
     private readonly EnemyHandler _enemyHandler;
     private readonly MapRenderer _mapRenderer;
-    
+    private readonly ScoreService _scoreService;
+
+    private TimeSpan _lastUpdate;
+    private PointHandler _pointHandler;
     private GameContext _gameContext;
-    
+
     private Player _player;
     private Enemy _blinky;
     private Enemy _pinky;
     private Enemy _inky;
     private Enemy _clyde;
-    
-    private readonly PlayerRender _playerRender;
+
+    private readonly MainWindowViewModel _parent;
 
     public int Lives => _player.Lives;
     public ObservableCollection<GameObject> GameObjects { get; set; }
     public ObservableCollection<PointRender> Points { get; set; }
     public ObservableCollection<EntityRender> Entities { get; set; }
 
-    public GameViewModel()
+    public GameViewModel(MainWindowViewModel parent)
     {
+        _parent = parent;
         _stopwatch = new Stopwatch();
         _lastUpdate = _stopwatch.Elapsed;
         _levelLoader = LevelLoader.GetLevelLoader();
         _mapLoader = new MapLoader();
         _pointsLoader = new PointsLoader();
         _enemyHandler = new EnemyHandler();
+        _scoreService = new ScoreService();
         _enemyHandler.EnemyCollided += OnEnemyCollided;
-        
+
         _mapRenderer = new MapRenderer();
-        
+
         var levelData = _levelLoader.LoadLevelData("level1");
         MapObject[,] map = _mapLoader.LoadMap(levelData.Map);
-        
+
         GameObjects = new ObservableCollection<GameObject>(_mapRenderer.RenderMap(map));
         Entities = new ObservableCollection<EntityRender>();
-        
+
         _player = new Player(map, levelData.Player);
         _blinky = new Blinky(map, levelData.Enemies[0]);
         _pinky = new Pinky(map, levelData.Enemies[1]);
         _inky = new Inky(map, levelData.Enemies[2]);
         _clyde = new Clyde(map, levelData.Enemies[3]);
-        
+
         _enemyHandler.AddEnemy(_blinky);
         _enemyHandler.AddEnemy(_pinky);
         _enemyHandler.AddEnemy(_inky);
         _enemyHandler.AddEnemy(_clyde);
-        
-        _playerRender = new PlayerRender(_player);
-        Entities.Add(_playerRender);
+
+        Entities.Add(new PlayerRender(_player));
         LoadEnemyRenders();
-        
+
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(TimeBetweenFrames);
         _timer.Tick += TimerTick;
         InitPoints(map, levelData.Points);
         InitializeGameContext();
         GameReset = true;
+        LoadHighestScore();
     }
-    
+
     private void InitPoints(MapObject[,] map, PointsData data)
     {
         Points = new ObservableCollection<PointRender>();
@@ -114,7 +120,7 @@ public partial class GameViewModel : ViewModelBase
     {
         _gameContext = new GameContext(_player, _blinky, _inky, _pinky, _clyde);
     }
-    
+
     private void TimerTick(object sender, EventArgs e)
     {
         var currentTime = _stopwatch.Elapsed;
@@ -148,7 +154,7 @@ public partial class GameViewModel : ViewModelBase
             entityRender.Update();
         }
     }
-    
+
     private void OnPointEaten(Point point)
     {
         var pointRender = Points.FirstOrDefault(p => p.Point == point);
@@ -175,6 +181,7 @@ public partial class GameViewModel : ViewModelBase
             {
                 GameOver = true;
             }
+
             OnPropertyChanged(nameof(Lives));
             ResetEntities();
         }
@@ -186,7 +193,7 @@ public partial class GameViewModel : ViewModelBase
             Score += PhantomValue;
         }
     }
-    
+
     public void OnKeyPressed(Key key)
     {
         switch (key)
@@ -204,18 +211,26 @@ public partial class GameViewModel : ViewModelBase
                 _player.PendingDirection = Direction.Left;
                 break;
             case Key.Escape:
-                if (!GameOver)
+                if (!GameOver && !ShowSaveDialog)
                 {
                     GameReset = false;
                     Pause();
                 }
+
                 break;
             case Key.K:
                 break;
         }
     }
 
-    private void ResetEntities()
+    partial void OnUserNameChanged(string value)
+    {
+        CanSave = !string.IsNullOrWhiteSpace(value) && 
+                  value.Length >= 1 && 
+                  value.Length <= 20;
+    }
+
+private void ResetEntities()
     {
         _timer.Stop();
         _stopwatch.Reset();
@@ -260,14 +275,49 @@ public partial class GameViewModel : ViewModelBase
     [RelayCommand]
     private void Save()
     {
-        
+        ShowSaveDialog = true;
+        UserName = string.Empty;
     }
 
     [RelayCommand]
     private void Exit()
     {
-        
+        _parent.CurrentPage = new MainMenuViewModel(_parent);
     }
-    
-    
+
+    [RelayCommand]
+    private void ConfirmSave()
+    {
+        if (!CanSave)
+        {
+            return;
+        }
+
+        ScoreDto score = new ScoreDto
+        {
+            ScoreValue = Score,
+            UserName = UserName
+        };
+
+        var saved = _scoreService.SaveScore(score);
+        if (saved)
+        {
+            ShowSaveDialog = false;
+            UserName = string.Empty;
+            Exit();
+        }
+    }
+
+    [RelayCommand]
+    private void CancelSave()
+    {
+        ShowSaveDialog = false;
+        UserName = string.Empty;
+    }
+
+    private void LoadHighestScore()
+    {
+        var highest = _scoreService.GetHighestScore();
+        HighScore = highest;
+    }
 }
