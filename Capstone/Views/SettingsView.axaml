@@ -6,5 +6,34 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Capstone.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
-    Welcome to Avalonia
+    <StackPanel Margin="50 30">
+        <Button Content="RETURN"
+                FontFamily="RETROTECH"
+                FontWeight="Bold"
+                Foreground="AliceBlue"
+                Command="{Binding ReturnCommand}"/>
+        <DataGrid ItemsSource="{Binding Scores}"
+                  Margin="20"
+                  BorderBrush="Gray" ColumnWidth="120"
+                  IsEnabled="False"
+                  GridLinesVisibility="All"
+                  Background="rgba(20,20,41,0.75)"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  MinColumnWidth="200"
+                  FontFamily="RETROTECH"
+                  FontWeight="Bold">
+            <DataGrid.Columns>
+                <DataGridTextColumn FontFamily="Arial" Header="SCORE" Binding="{Binding ScoreValue}"/>
+                <DataGridTextColumn FontFamily="Arial" Header="USERNAME" Binding="{Binding UserName}"/>
+                <DataGridTextColumn FontFamily="Arial" Header="DATETIME" Binding="{Binding DateTime}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </StackPanel>
+    <UserControl.Styles>
+        <Style Selector="DataGrid">
+            <Setter Property="FontFamily" Value="Arial"/>
+            <Setter Property="Foreground" Value="Aqua"/>
+        </Style>
+    </UserControl.Styles>
 </UserControl>

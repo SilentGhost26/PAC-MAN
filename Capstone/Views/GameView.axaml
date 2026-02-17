@@ -215,8 +215,7 @@
                                  Padding="10"
                                  Background="#0f3460"
                                  Foreground="White"
-                                 BorderBrush="LightPink"
-                                 Focusable="True"/>
+                                 BorderBrush="LightPink"/>
                         <TextBlock FontSize="12"
                                    Foreground="Gray"
                                    HorizontalAlignment="Right">

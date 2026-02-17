@@ -14,18 +14,18 @@ public class AudioService
     private static AudioService? _handler;
 
     private string _currentBackground;
-    public bool IsActive { get; set; }
+    public static bool IsActive { get; set; }
     public static AudioService GetSoundHandler(bool isActive)
     {
         if (_handler == null)
         {
-            _handler = new AudioService(isActive);
+            _handler = new AudioService();
         }
-
+        IsActive = isActive;
         return _handler;
     }
     
-    private AudioService(bool isActive)
+    private AudioService()
     {
         _libVlc = new LibVLC();
         _background = new MediaPlayer(_libVlc);
@@ -33,7 +33,6 @@ public class AudioService
         _effects = new MediaPlayer(_libVlc);
         _effects.Volume = 70;
         _currentBackground = string.Empty;
-        IsActive = isActive;
     }
 
     public void PlayBackgroundMusic(string path)
@@ -74,7 +73,7 @@ public class AudioService
         {
             return;
         }
-        _background?.Stop();
+        _background.Stop();
     }
 
     public void StartBackgroundMusic()
@@ -83,7 +82,7 @@ public class AudioService
         {
             return;
         }
-        _background?.Play();
+        _background.Play();
     }
 
     public void PlaySoundEffect(string path)
