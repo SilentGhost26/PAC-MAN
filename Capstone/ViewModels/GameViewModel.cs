@@ -41,6 +41,7 @@ public partial class GameViewModel : ViewModelBase
     private readonly EnemyHandler _enemyHandler;
     private readonly MapRenderer _mapRenderer;
     private readonly ScoreService _scoreService;
+    private readonly AudioService _audioService;
 
     private TimeSpan _lastUpdate;
     private PointHandler _pointHandler;
@@ -59,7 +60,7 @@ public partial class GameViewModel : ViewModelBase
     public ObservableCollection<PointRender> Points { get; set; }
     public ObservableCollection<EntityRender> Entities { get; set; }
 
-    public GameViewModel(MainWindowViewModel parent)
+    public GameViewModel(MainWindowViewModel parent, bool sound)
     {
         _parent = parent;
         _stopwatch = new Stopwatch();
@@ -99,6 +100,9 @@ public partial class GameViewModel : ViewModelBase
         InitPoints(map, levelData.Points);
         InitializeGameContext();
         GameReset = true;
+        _audioService = AudioService.GetSoundHandler(sound);
+        _audioService.PlayBackgroundMusic("music.mp3");
+        _audioService.PlaySoundEffect("start.mp3");
         LoadHighestScore();
     }
 
@@ -157,6 +161,7 @@ public partial class GameViewModel : ViewModelBase
 
     private void OnPointEaten(Point point)
     {
+        _audioService.PlaySoundEffect("eat.mp3");
         var pointRender = Points.FirstOrDefault(p => p.Point == point);
 
         if (pointRender == null)
@@ -179,7 +184,14 @@ public partial class GameViewModel : ViewModelBase
             _player.Lives--;
             if (_player.Lives == 0)
             {
+                _audioService.PlaySoundEffect("game-over.mp3");
+                _audioService.StopBackgroundMusic();
                 GameOver = true;
+            }
+            else
+            {
+                _audioService.RestartBackgroundMusic();
+                _audioService.PlaySoundEffect("death.mp3");
             }
 
             OnPropertyChanged(nameof(Lives));
@@ -248,12 +260,14 @@ private void ResetEntities()
         {
             _timer.Stop();
             _stopwatch.Stop();
+            _audioService.StopBackgroundMusic();
             GamePaused = true;
         }
         else
         {
             _stopwatch.Start();
             _timer.Start();
+            _audioService.StartBackgroundMusic();
             GamePaused = false;
         }
     }
@@ -270,6 +284,8 @@ private void ResetEntities()
         MapObject[,] map = _mapLoader.LoadMap(levelData.Map);
         InitPoints(map, levelData.Points);
         ResetEntities();
+        _audioService.RestartBackgroundMusic();
+        _audioService.PlaySoundEffect("start.mp3");
     }
 
     [RelayCommand]
@@ -283,6 +299,7 @@ private void ResetEntities()
     private void Exit()
     {
         _parent.CurrentPage = new MainMenuViewModel(_parent);
+        _audioService.StopBackgroundMusic();
     }
 
     [RelayCommand]

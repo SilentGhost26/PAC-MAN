@@ -6,6 +6,7 @@ namespace Capstone.ViewModels;
 
 public partial class MainMenuViewModel : ViewModelBase
 {
+    [ObservableProperty] private bool _sound;
     private MainWindowViewModel _parent;
     
     public MainMenuViewModel(MainWindowViewModel parent)
@@ -18,7 +19,7 @@ public partial class MainMenuViewModel : ViewModelBase
     [RelayCommand]
     public void OnPlay()
     {
-        _parent.CurrentPage = new GameViewModel(_parent);
+        _parent.CurrentPage = new GameViewModel(_parent, Sound);
     }
 
     [RelayCommand]
