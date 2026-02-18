@@ -29,9 +29,7 @@ public class AudioService
     {
         _libVlc = new LibVLC();
         _background = new MediaPlayer(_libVlc);
-        _background.Volume = 40;
         _effects = new MediaPlayer(_libVlc);
-        _effects.Volume = 70;
         _currentBackground = string.Empty;
     }
 

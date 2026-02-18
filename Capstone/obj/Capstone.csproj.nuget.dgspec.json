@@ -49,6 +49,10 @@
               "target": "Package",
               "version": "[11.3.11, )"
             },
+            "Avalonia.Controls.DataGrid": {
+              "target": "Package",
+              "version": "[11.3.11, )"
+            },
             "Avalonia.Desktop": {
               "target": "Package",
               "version": "[11.3.11, )"
@@ -76,6 +80,10 @@
             "Microsoft.Data.Sqlite": {
               "target": "Package",
               "version": "[10.0.3, )"
+            },
+            "VideoLAN.LibVLC.Windows": {
+              "target": "Package",
+              "version": "[3.0.23, )"
             }
           },
           "imports": [

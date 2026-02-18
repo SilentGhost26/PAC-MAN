@@ -23,12 +23,14 @@ public partial class GameViewModel : ViewModelBase
 {
     private const int TimeBetweenFrames = 42;
     private const int PhantomValue = 200;
+    private const int ExtraLivePointQuantity = 5000;
 
     [ObservableProperty] private int _score;
     [ObservableProperty] private int _highScore;
     [ObservableProperty] private bool _gameOver;
     [ObservableProperty] private bool _gameReset;
     [ObservableProperty] private bool _gamePaused;
+    [ObservableProperty] private bool _nextLevel;
     [ObservableProperty] private bool _showSaveDialog;
     [ObservableProperty] private bool _canSave;
     [ObservableProperty] private string _userName;
@@ -36,12 +38,10 @@ public partial class GameViewModel : ViewModelBase
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch;
     private readonly MapLoader _mapLoader;
-    private readonly LevelLoader _levelLoader;
-    private readonly PointsLoader _pointsLoader;
     private readonly EnemyHandler _enemyHandler;
-    private readonly MapRenderer _mapRenderer;
     private readonly ScoreService _scoreService;
     private readonly AudioService _audioService;
+    private readonly LevelData? _levelData;
 
     private TimeSpan _lastUpdate;
     private PointHandler _pointHandler;
@@ -52,6 +52,7 @@ public partial class GameViewModel : ViewModelBase
     private Enemy _pinky;
     private Enemy _inky;
     private Enemy _clyde;
+    private bool _extraLive;
 
     private readonly MainWindowViewModel _parent;
 
@@ -65,26 +66,24 @@ public partial class GameViewModel : ViewModelBase
         _parent = parent;
         _stopwatch = new Stopwatch();
         _lastUpdate = _stopwatch.Elapsed;
-        _levelLoader = LevelLoader.GetLevelLoader();
+        var levelLoader = LevelLoader.GetLevelLoader();
+        _levelData = levelLoader.LoadLevelData("level1");
         _mapLoader = new MapLoader();
-        _pointsLoader = new PointsLoader();
         _enemyHandler = new EnemyHandler();
         _scoreService = new ScoreService();
         _enemyHandler.EnemyCollided += OnEnemyCollided;
+        var mapRenderer = new MapRenderer();
+        
+        MapObject[,] map = _mapLoader.LoadMap(_levelData.Map);
 
-        _mapRenderer = new MapRenderer();
-
-        var levelData = _levelLoader.LoadLevelData("level1");
-        MapObject[,] map = _mapLoader.LoadMap(levelData.Map);
-
-        GameObjects = new ObservableCollection<GameObject>(_mapRenderer.RenderMap(map));
+        GameObjects = new ObservableCollection<GameObject>(mapRenderer.RenderMap(map));
         Entities = new ObservableCollection<EntityRender>();
 
-        _player = new Player(map, levelData.Player);
-        _blinky = new Blinky(map, levelData.Enemies[0]);
-        _pinky = new Pinky(map, levelData.Enemies[1]);
-        _inky = new Inky(map, levelData.Enemies[2]);
-        _clyde = new Clyde(map, levelData.Enemies[3]);
+        _player = new Player(map, _levelData.Player);
+        _blinky = new Blinky(map, _levelData.Enemies[0]);
+        _pinky = new Pinky(map, _levelData.Enemies[1]);
+        _inky = new Inky(map, _levelData.Enemies[2]);
+        _clyde = new Clyde(map, _levelData.Enemies[3]);
 
         _enemyHandler.AddEnemy(_blinky);
         _enemyHandler.AddEnemy(_pinky);
@@ -97,7 +96,7 @@ public partial class GameViewModel : ViewModelBase
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(TimeBetweenFrames);
         _timer.Tick += TimerTick;
-        InitPoints(map, levelData.Points);
+        InitPoints(map, _levelData.Points);
         InitializeGameContext();
         GameReset = true;
         _audioService = AudioService.GetSoundHandler(sound);
@@ -109,9 +108,10 @@ public partial class GameViewModel : ViewModelBase
     private void InitPoints(MapObject[,] map, PointsData data)
     {
         Points = new ObservableCollection<PointRender>();
-        _pointHandler = new PointHandler(_pointsLoader.LoadPoints(map, data));
+        _pointHandler = new PointHandler();
         _pointHandler.PointEaten += OnPointEaten;
-        var points = _pointHandler.Points;
+        _pointHandler.PointCreated += OnPointCreated;
+        var points = _pointHandler.LoadPoints(map, data);
         foreach (var point in points)
         {
             Points.Add(new PointRender(point));
@@ -134,6 +134,7 @@ public partial class GameViewModel : ViewModelBase
         {
             return;
         }
+
         _player.Update();
         _enemyHandler.EvaluateGoal(_gameContext);
         _enemyHandler.UpdateEnemies(deltaTime);
@@ -175,9 +176,31 @@ public partial class GameViewModel : ViewModelBase
         {
             _enemyHandler.SetScared();
         }
+
+        if (Score >= ExtraLivePointQuantity && !_extraLive)
+        {
+            _player.Lives++;
+            _extraLive = true;
+            _audioService.PlaySoundEffect("extra-life.mp3");
+            OnPropertyChanged(nameof(Lives));
+        }
+
+        if (_pointHandler.Points != null && _pointHandler.Points.Count == 0)
+        {
+            NextLevel = true;
+            GameOver = true;
+            _audioService.StopBackgroundMusic();
+            _audioService.PlaySoundEffect("win.mp3");
+            ResetEntities();
+        }
     }
 
-    private void OnEnemyCollided(Enemy enemy)
+    private void OnPointCreated(Point point)
+    {
+        Points.Add(new PointRender(point));
+    }
+
+private void OnEnemyCollided(Enemy enemy)
     {
         if (enemy.State == EnemyState.Alive)
         {
@@ -276,13 +299,19 @@ private void ResetEntities()
     private void Restart()
     {
         Score = 0;
+        _player.Lives = _levelData.Player.Lives;
+        Continue();
+    }
+
+    [RelayCommand]
+    private void Continue()
+    {
         GameOver = false;
         GamePaused = false;
-        var levelData = _levelLoader.LoadLevelData("level1");
-        _player.Lives = levelData.Player.Lives;
+        NextLevel = false;
         OnPropertyChanged(nameof(Lives));
-        MapObject[,] map = _mapLoader.LoadMap(levelData.Map);
-        InitPoints(map, levelData.Points);
+        MapObject[,] map = _mapLoader.LoadMap(_levelData.Map);
+        InitPoints(map, _levelData.Points);
         ResetEntities();
         _audioService.RestartBackgroundMusic();
         _audioService.PlaySoundEffect("start.mp3");

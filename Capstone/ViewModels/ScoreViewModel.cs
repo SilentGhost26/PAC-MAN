@@ -5,14 +5,14 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Capstone.ViewModels;
 
-public partial class SettingsViewModel : ViewModelBase
+public partial class ScoreViewModel : ViewModelBase
 {
     private readonly ScoreService _scoreService;
     private readonly MainWindowViewModel _parent;
     
     public ObservableCollection<ScoreDto>? Scores { get; set; }
 
-    public SettingsViewModel(MainWindowViewModel parent)
+    public ScoreViewModel(MainWindowViewModel parent)
     {
         _parent = parent;
         _scoreService = new ScoreService();

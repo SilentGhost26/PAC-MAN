@@ -30,7 +30,7 @@ public partial class MainMenuViewModel : ViewModelBase
     [RelayCommand]
     public void OnScores()
     {
-        _parent.CurrentPage = new SettingsViewModel(_parent);
+        _parent.CurrentPage = new ScoreViewModel(_parent);
     }
 
     [RelayCommand]

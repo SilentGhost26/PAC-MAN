@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "lu0NyGiofzE=",
+  "dgSpecHash": "/77rK2dmDFs=",
   "success": true,
   "projectFilePath": "/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Capstone.csproj",
   "expectedPackageFiles": [
@@ -8,6 +8,7 @@
     "/home/luisb/.nuget/packages/avalonia.angle.windows.natives/2.1.25547.20250602/avalonia.angle.windows.natives.2.1.25547.20250602.nupkg.sha512",
     "/home/luisb/.nuget/packages/avalonia.buildservices/11.3.2/avalonia.buildservices.11.3.2.nupkg.sha512",
     "/home/luisb/.nuget/packages/avalonia.controls.colorpicker/11.3.11/avalonia.controls.colorpicker.11.3.11.nupkg.sha512",
+    "/home/luisb/.nuget/packages/avalonia.controls.datagrid/11.3.11/avalonia.controls.datagrid.11.3.11.nupkg.sha512",
     "/home/luisb/.nuget/packages/avalonia.desktop/11.3.11/avalonia.desktop.11.3.11.nupkg.sha512",
     "/home/luisb/.nuget/packages/avalonia.diagnostics/11.3.11/avalonia.diagnostics.11.3.11.nupkg.sha512",
     "/home/luisb/.nuget/packages/avalonia.fonts.inter/11.3.11/avalonia.fonts.inter.11.3.11.nupkg.sha512",
@@ -38,7 +39,8 @@
     "/home/luisb/.nuget/packages/sqlitepclraw.core/2.1.11/sqlitepclraw.core.2.1.11.nupkg.sha512",
     "/home/luisb/.nuget/packages/sqlitepclraw.lib.e_sqlite3/2.1.11/sqlitepclraw.lib.e_sqlite3.2.1.11.nupkg.sha512",
     "/home/luisb/.nuget/packages/sqlitepclraw.provider.e_sqlite3/2.1.11/sqlitepclraw.provider.e_sqlite3.2.1.11.nupkg.sha512",
-    "/home/luisb/.nuget/packages/tmds.dbus.protocol/0.21.2/tmds.dbus.protocol.0.21.2.nupkg.sha512"
+    "/home/luisb/.nuget/packages/tmds.dbus.protocol/0.21.2/tmds.dbus.protocol.0.21.2.nupkg.sha512",
+    "/home/luisb/.nuget/packages/videolan.libvlc.windows/3.0.23/videolan.libvlc.windows.3.0.23.nupkg.sha512"
   ],
   "logs": []
 }

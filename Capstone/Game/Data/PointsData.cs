@@ -8,4 +8,5 @@ public class PointsData
     public int[] Size { get; set; }
     public int Value { get; set; }
     public PowerUpsData PowerUps { get; set; }
+    public FruitData Fruit { get; set; }
 }

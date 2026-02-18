@@ -4,9 +4,9 @@ using Avalonia.Markup.Xaml;
 
 namespace Capstone.Views;
 
-public partial class SettingsView : UserControl
+public partial class ScoreView : UserControl
 {
-    public SettingsView()
+    public ScoreView()
     {
         InitializeComponent();
     }

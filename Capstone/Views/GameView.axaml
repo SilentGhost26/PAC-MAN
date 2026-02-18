@@ -45,6 +45,7 @@
         <!-- playable section -->
         <Canvas Grid.Row="1" Grid.Column="1" 
                 Width="450">
+            <!-- immutable map objects -->
             <ItemsControl Width="450" Height="550"
                           ItemsSource="{Binding GameObjects}">
                 <ItemsControl.ItemTemplate>
@@ -59,6 +60,8 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            
+            <!-- Entities of the game -->
             <ItemsControl Width="450" Height="550"
                           ItemsSource="{Binding Entities}"
                           ZIndex="1">
@@ -74,6 +77,8 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            
+            <!-- Points -->
             <ItemsControl Width="450" Height="550"
                           ItemsSource="{Binding Points}">
                 <ItemsControl.ItemTemplate>
@@ -89,6 +94,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
             
+            <!-- Pause menu -->
             <Border Canvas.Left="40" Canvas.Top="120" IsVisible="{Binding GamePaused}"
                     Width="370" Height="250" Background="rgba(7, 12, 25, 0.75)"
                     ZIndex="2" CornerRadius="10">
@@ -133,13 +139,31 @@
                 </StackPanel>
             </Border>
             
-            
+            <!-- Game over menu -->
             <StackPanel Canvas.Left="90" Canvas.Top="200" IsVisible="{Binding GameOver}" ZIndex="2">
                 <TextBlock Text="GAME OVER"
                            FontFamily="RETROTECH"
                            FontSize="52"
                            FontWeight="Bold"
-                           Foreground="LightPink"/>
+                           Foreground="LightPink"
+                           IsVisible="{Binding !NextLevel}"/>
+                <TextBlock Text="WIN"
+                           FontFamily="RETROTECH"
+                           FontSize="52"
+                           FontWeight="Bold"
+                           Foreground="LightPink"
+                           HorizontalAlignment="Center"
+                           
+                           IsVisible="{Binding NextLevel}"/>
+                <Button Content="CONTINUE" HorizontalAlignment="Center"
+                        FontFamily="RETROTECH"
+                        FontSize="32"
+                        FontWeight="Bold"
+                        Foreground="Brown"
+                        Background="{x:Null}"
+                        Command="{Binding ContinueCommand}"
+                        Focusable="False"
+                        IsVisible="{Binding NextLevel}"/>
                 <Button Content="SAVE AND EXIT" HorizontalAlignment="Center"
                         FontFamily="RETROTECH"
                         FontSize="32"
@@ -165,6 +189,8 @@
                         Focusable="False"
                         Command="{Binding ExitCommand}"/>
             </StackPanel>
+            
+            <!-- Help text -->
             <StackPanel Canvas.Left="120" Canvas.Top="430" IsVisible="{Binding GameReset}">
                 <TextBlock Text="Press Esc key"
                            FontFamily="RETROTECH"
@@ -173,6 +199,7 @@
                            Foreground="NavajoWhite"/>
             </StackPanel>
             
+            <!-- Save menu -->
             <Border Canvas.Left="25" Canvas.Top="100" 
                     IsVisible="{Binding ShowSaveDialog}"
                     Width="400" Height="300" 

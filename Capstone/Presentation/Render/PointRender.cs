@@ -1,6 +1,4 @@
-using Avalonia;
 using Capstone.Game.enums;
-using Capstone.Game.Models;
 using Capstone.Presentation.Utils;
 using Point = Capstone.Game.Models.Point;
 
@@ -25,7 +23,8 @@ public class PointRender : GameObject
         Image = Point.Type switch
         {
             PointType.Regular => ImageLoader.LoadImage($"point/point.png"),
-            PointType.PowerUp => ImageLoader.LoadImage("point/power-up.png")
+            PointType.PowerUp => ImageLoader.LoadImage("point/power-up.png"),
+            PointType.Fruit => ImageLoader.LoadImage("point/fruit.png")
         };
     }
 }
