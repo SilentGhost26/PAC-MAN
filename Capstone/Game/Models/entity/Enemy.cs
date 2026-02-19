@@ -1,11 +1,10 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Capstone.Game.Data;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
+using Capstone.Game.Models.enums.extensions;
 using Capstone.Game.Models.goal;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
@@ -14,8 +13,8 @@ namespace Capstone.Game.Models.entity;
 
 public abstract class Enemy : Entity, ICollidable
 {
-    protected readonly int[] _initialPosition;
-    protected readonly int[] _spawnPosition;
+    protected readonly int[] InitialPosition;
+    protected readonly int[] SpawnPosition;
     protected readonly bool DefaultMovementState;
     protected Vector2 DoorPos;
         
@@ -28,7 +27,7 @@ public abstract class Enemy : Entity, ICollidable
         {
             if (value is EnemyState.Scared && value != _state)
             {
-                Direction = GetReverseDirection(Direction);
+                _direction = _direction.Reverse();
             }
             LastDecisionRow = -1;
             LastDecisionCol = -1;
@@ -37,7 +36,7 @@ public abstract class Enemy : Entity, ICollidable
     }
     public string Name { get; private set; }
     public bool CanMove { get; set; }
-    protected IGoal Goal { get; set; }
+    protected IGoal GoalManager { get; set; }
     protected int LastDecisionRow { get; set; }
     protected int LastDecisionCol { get; set; }
     protected bool IsLocked;
@@ -45,12 +44,12 @@ public abstract class Enemy : Entity, ICollidable
     
     protected Enemy(MapObject[,] map, EnemyData data) : base(map, data.Position, Direction.Left, data.Speed)
     {
-        _initialPosition = data.Position;
-        _spawnPosition = data.SpawnPosition;
+        InitialPosition = data.Position;
+        SpawnPosition = data.SpawnPosition;
         Vector2 enemyPos = Map[RowPos, ColPos].Tile.CentralPos;
         Tile = new Tile(new Vector2(), data.Size[0], data.Size[1]);
         Tile.CentralPos = enemyPos;
-        Goal = new GoalManager(Tile, 32, 32, GetReverseDirection(Direction));
+        GoalManager = new GoalManager(Tile, 32, 32, _direction.Reverse());
         Tile.CentralPos = Tile.CentralPos with { X = Map[RowPos, ColPos].Tile.Pos.X };
         Name = data.Name;
         DefaultMovementState = data.CanMove;
@@ -75,31 +74,14 @@ public abstract class Enemy : Entity, ICollidable
     }
     
     /**
-     * Get the reverse direction of the parameter
-     * direction : direction to get the reverse
-     */
-    protected Direction GetReverseDirection(Direction direction)
-    {
-        return direction switch
-        {
-            Direction.Down => Direction.Up,
-            Direction.Up => Direction.Down,
-            Direction.Left => Direction.Right,
-            Direction.Right => Direction.Left,
-            _ => Direction.None
-        };
-    }
-    
-    /**
      * Change The direction of the enemy
      * movRow : Relative movement in the rows
      * movCol : Relative movement int the columns
      */
     protected override void ChangeDirection(int movRow, int movCol)
     {
-        if (PendingDirection == Direction)
+        if (_pendingDirection == _direction)
         {
-            PendingDirection = Direction.None;
             return;
         }
         int row = RowPos;
@@ -108,10 +90,9 @@ public abstract class Enemy : Entity, ICollidable
         {
             LastDecisionRow = row;
             LastDecisionCol = col;
-            Direction = PendingDirection;
-            PendingDirection = Direction.None;
+            _direction = _pendingDirection;
             
-            switch (Direction)
+            switch (_direction)
             {
                 case Direction.Down:
                 case Direction.Up:
@@ -135,12 +116,12 @@ public abstract class Enemy : Entity, ICollidable
     {
         LastDecisionRow = -1;
         LastDecisionCol = -1;
-        RowPos = _initialPosition[0];
-        ColPos = _initialPosition[1];
+        RowPos = InitialPosition[0];
+        ColPos = InitialPosition[1];
         Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos with{X = Map[RowPos, ColPos].Tile.Pos.X };
-        Direction = Direction.Left;
+        _direction = Direction.Left;
         State = EnemyState.Alive;
-        PendingDirection = Direction.None;
+        _pendingDirection = _direction;
         CanMove = DefaultMovementState;
         SpeedModifier = 0;
     }
@@ -148,8 +129,8 @@ public abstract class Enemy : Entity, ICollidable
     protected Direction GetRandomDirection()
     {
         var directions = Enum.GetValues<Direction>().ToList();
-        directions.Remove(Direction);
-        directions.Remove(GetReverseDirection(Direction));
+        directions.Remove(_direction);
+        directions.Remove(_direction.Reverse());
 
         int randIndex = new Random().Next(directions.Count);
         return directions[randIndex];
@@ -197,18 +178,18 @@ public abstract class Enemy : Entity, ICollidable
         }
         if (State == EnemyState.Scared)
         {
-            PendingDirection = GetRandomDirection();
+            _pendingDirection = GetRandomDirection();
             return false;
         }
 
         if (State == EnemyState.Dead )
         {
-            PendingDirection = Goal.ProcessGoal(Direction, Map[_spawnPosition[0], _spawnPosition[1]].Tile.CentralPos, EvaluateObstacleOfPosition);
+            _pendingDirection = GoalManager.ProcessGoal(_direction, Map[SpawnPosition[0], SpawnPosition[1]].Tile.CentralPos, EvaluateObstacleOfPosition);
             return false;
         }
         if (IsLocked)
         {
-            PendingDirection = Goal.ProcessGoal(Direction, DoorPos, EvaluateObstacleOfPosition);
+            _pendingDirection = GoalManager.ProcessGoal(_direction, DoorPos, EvaluateObstacleOfPosition);
             return false;
         }
         return true;
@@ -230,7 +211,7 @@ public abstract class Enemy : Entity, ICollidable
             }
         }
         
-        if (RowPos == _spawnPosition[0] && ColPos == _spawnPosition[1] && !(LastDecisionRow == RowPos && LastDecisionCol == ColPos))
+        if (RowPos == SpawnPosition[0] && ColPos == SpawnPosition[1] && !(LastDecisionRow == RowPos && LastDecisionCol == ColPos))
         {
             LastDecisionRow = RowPos;
             LastDecisionCol = ColPos;

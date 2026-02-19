@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Capstone.Game.Data;
-using Capstone.Game.enums;
 using Capstone.Game.Models;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 
 namespace Capstone.Game.services;

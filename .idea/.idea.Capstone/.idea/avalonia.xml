@@ -9,6 +9,7 @@
         <entry key="Capstone/Views/HudView.axaml" value="Capstone/Capstone.csproj" />
         <entry key="Capstone/Views/MainMenuView.axaml" value="Capstone/Capstone.csproj" />
         <entry key="Capstone/Views/MainWindow.axaml" value="Capstone/Capstone.csproj" />
+        <entry key="Capstone/Views/ScoreView.axaml" value="Capstone/Capstone.csproj" />
         <entry key="Capstone/Views/SettingsView.axaml" value="Capstone/Capstone.csproj" />
       </map>
     </option>

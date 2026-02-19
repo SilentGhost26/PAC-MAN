@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
+using Capstone.Game.Models.enums.extensions;
 
 namespace Capstone.Game.Models.goal;
 
@@ -27,98 +28,18 @@ public class GoalManager : IGoal
         Dictionary<Direction,double> possibleDirections = new();
 
         var directions = Enum.GetValues<Direction>().ToList();
+        
         directions.ForEach(direction =>
         {
-            if (direction != GetReverseDirection(currentDirection))
+            if (direction != currentDirection.Reverse())
             {
-                switch (direction)
+                var offSet = direction.GetOffSet();
+                if (!verifyObstacle(offSet.Row, offSet.Col))
                 {
-                    case Direction.Down:
-                        if (!verifyObstacle(1, 0))
-                        {
-                            possibleDirections.Add(Direction.Down, EvaluateDistance(goal, 1, 0));
-                        }
-                        break;
-                    case Direction.Right:
-                        if (!verifyObstacle(0, 1))
-                        {
-                            possibleDirections.Add(Direction.Right, EvaluateDistance(goal, 0, 1));
-                        }
-                        break;
-                    case Direction.Up:
-                        if (!verifyObstacle(-1, 0))
-                        {
-                            possibleDirections.Add(Direction.Up, EvaluateDistance(goal, -1, 0));
-                        }
-                        break;
-                    case Direction.Left:
-                        if (!verifyObstacle(0, -1))
-                        {
-                            possibleDirections.Add(Direction.Left, EvaluateDistance(goal, 0, -1));
-                        }
-                        break;
+                    possibleDirections.Add(direction, EvaluateDistance(goal, offSet.Row, offSet.Col));
                 }
             }
         });
-        // switch (currentDirection)
-        // {
-        //     case Direction.Left:
-        //         if (!verifyObstacle(1, 0))
-        //         {
-        //             possibleDirections.Add(Direction.Down, EvaluateDistance(goal, 1, 0));
-        //         }
-        //         if (!verifyObstacle(-1, 0))
-        //         {
-        //             possibleDirections.Add(Direction.Up, EvaluateDistance(goal, -1, 0));
-        //         }
-        //         if (!verifyObstacle(0, -1))
-        //         {
-        //             possibleDirections.Add(Direction.Left, EvaluateDistance(goal, 0, -1));
-        //         }
-        //         break;
-        //     case Direction.Right:
-        //         if (!verifyObstacle(1, 0))
-        //         {
-        //             possibleDirections.Add(Direction.Down, EvaluateDistance(goal, 1, 0));
-        //         }
-        //         if (!verifyObstacle(0, 1))
-        //         {
-        //             possibleDirections.Add(Direction.Right, EvaluateDistance(goal, 0, 1));
-        //         }
-        //         if (!verifyObstacle(-1, 0))
-        //         {
-        //             possibleDirections.Add(Direction.Up, EvaluateDistance(goal, -1, 0));
-        //         }
-        //         break;
-        //     case Direction.Up:
-        //         if (!verifyObstacle(0, 1))
-        //         {
-        //             possibleDirections.Add(Direction.Right, EvaluateDistance(goal, 0, 1));
-        //         }
-        //         if (!verifyObstacle(-1, 0))
-        //         {
-        //             possibleDirections.Add(Direction.Up, EvaluateDistance(goal, -1, 0));
-        //         }
-        //         if (!verifyObstacle(0, -1))
-        //         {
-        //             possibleDirections.Add(Direction.Left, EvaluateDistance(goal, 0, -1));
-        //         }
-        //         break;
-        //     case Direction.Down:
-        //         if (!verifyObstacle(1, 0))
-        //         {
-        //             possibleDirections.Add(Direction.Down, EvaluateDistance(goal, 1, 0));
-        //         }
-        //         if (!verifyObstacle(0, 1))
-        //         {
-        //             possibleDirections.Add(Direction.Right, EvaluateDistance(goal, 0, 1));
-        //         }
-        //         if (!verifyObstacle(0, -1))
-        //         {
-        //             possibleDirections.Add(Direction.Left, EvaluateDistance(goal, 0, -1));
-        //         }
-        //         break;
-        // }
         
         if (possibleDirections.Count > 0)
         {
@@ -146,10 +67,10 @@ public class GoalManager : IGoal
     }
     
     /**
-     * Evaluate the distance of the enemy to the goal
-     * goal : Goal to process
-     * row : Quantity of rows to move
-     * col : Quantity of cols to move
+     * Evaluate the distance of the enemy to the goal.
+     * goal : Goal to process.
+     * row : Quantity of rows to move.
+     * col : Quantity of cols to move.
      */
     private double EvaluateDistance(Vector2 goal, int row, int col)
     {
@@ -159,17 +80,5 @@ public class GoalManager : IGoal
         double yValue = goal.Y - posY;
         
         return Math.Sqrt(Math.Pow(xValue, 2) + Math.Pow(yValue, 2));
-    }
-    
-    private Direction GetReverseDirection(Direction direction)
-    {
-        return direction switch
-        {
-            Direction.Down => Direction.Up,
-            Direction.Up => Direction.Down,
-            Direction.Left => Direction.Right,
-            Direction.Right => Direction.Left,
-            _ => Direction.None
-        };
     }
 }

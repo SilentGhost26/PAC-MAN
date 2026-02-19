@@ -6,9 +6,9 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Capstone.Game.Data;
 using Capstone.Game.dto;
-using Capstone.Game.enums;
 using Capstone.Game.Models;
 using Capstone.Game.Models.entity;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.services;
 using Capstone.Game.Utils;
@@ -93,6 +93,8 @@ public partial class GameViewModel : ViewModelBase
         Entities.Add(new PlayerRender(_player));
         LoadEnemyRenders();
 
+        
+        
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(TimeBetweenFrames);
         _timer.Tick += TimerTick;
@@ -103,6 +105,8 @@ public partial class GameViewModel : ViewModelBase
         _audioService.PlayBackgroundMusic("music.mp3");
         _audioService.PlaySoundEffect("start.mp3");
         LoadHighestScore();
+        
+        
     }
 
     private void InitPoints(MapObject[,] map, PointsData data)

@@ -1,6 +1,6 @@
 using System.Numerics;
 using Capstone.Game.Data;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
 
@@ -32,13 +32,12 @@ public class Inky : Enemy
 
         Vector2 goal = new Vector2(playerPos.X - xPos, playerPos.Y - yPos);
 
-        PendingDirection = Goal.ProcessGoal(Direction, goal, EvaluateObstacleOfPosition);
+        _pendingDirection = GoalManager.ProcessGoal(_direction, goal, EvaluateObstacleOfPosition);
     }
     
     public override void Reset()
     {
         base.Reset();
         IsLocked = true;
-        CanMove = false;
     }
 }

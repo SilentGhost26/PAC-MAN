@@ -1,9 +1,8 @@
-using System;
 using System.Numerics;
 using Avalonia;
 using Avalonia.Media;
 using Capstone.Game.Data;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
 
@@ -30,16 +29,17 @@ public class Clyde : Enemy
         double radius = 8 * Map[0, 0].Tile.Width;
         var detectableSpace = new EllipseGeometry(new Rect(Tile.CentralPos.X - radius, Tile.CentralPos.Y - radius,
             radius * 2, radius * 2));
+        
         Vector2 playerPos = player.Tile.CentralPos;
         var playerPoint = new Avalonia.Point(playerPos.X, playerPos.Y);
         
         if (detectableSpace.FillContains(playerPoint))
         {
-            PendingDirection = Goal.ProcessGoal(Direction, playerPos, EvaluateObstacleOfPosition);
+            _pendingDirection = GoalManager.ProcessGoal(_direction, playerPos, EvaluateObstacleOfPosition);
         }
         else
         {
-            PendingDirection = GetRandomDirection();
+            _pendingDirection = GetRandomDirection();
         }
     }
     
@@ -47,6 +47,5 @@ public class Clyde : Enemy
     {
         base.Reset();
         IsLocked = true;
-        CanMove = false;
     }
 }

@@ -1,5 +1,3 @@
-using Capstone.Game.enums;
-
 namespace Capstone.Game.Data;
 
 public class PlayerData

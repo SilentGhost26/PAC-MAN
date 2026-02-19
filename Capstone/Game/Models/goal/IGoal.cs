@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
+
 namespace Capstone.Game.Models.goal;
 
 public interface IGoal

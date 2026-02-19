@@ -1,7 +1,7 @@
 using System.Numerics;
 using Avalonia;
 using Capstone.Game.Data;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 
 namespace Capstone.Game.Models.entity;
@@ -29,8 +29,8 @@ public class Player : Entity, ICollidable
         RowPos = _spawnPosition[0];
         ColPos = _spawnPosition[1];
         Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos;
-        Direction = Direction.Right;
-        PendingDirection = Direction.None;
+        _direction = Direction.Right;
+        _pendingDirection = _direction;
     }
     public Rect GetBounds()
     {

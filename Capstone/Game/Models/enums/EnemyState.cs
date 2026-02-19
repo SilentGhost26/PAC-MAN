@@ -1,4 +1,4 @@
-namespace Capstone.Game.enums;
+namespace Capstone.Game.Models.enums;
 
 public enum EnemyState
 {

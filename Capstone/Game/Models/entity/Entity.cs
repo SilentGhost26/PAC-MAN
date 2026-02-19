@@ -1,5 +1,5 @@
-using Avalonia;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
+using Capstone.Game.Models.enums.extensions;
 using Capstone.Game.Models.mapObjects;
 
 namespace Capstone.Game.Models.entity;
@@ -7,20 +7,28 @@ namespace Capstone.Game.Models.entity;
 public abstract class Entity
 {
     public Tile Tile { get; set; }
-    public Direction Direction { get; set; }
-    public Direction PendingDirection { get; set; }
+    protected Direction _direction { get; set; }
+    protected Direction _pendingDirection { get; set; }
     public readonly int Speed;
     public int SpeedModifier { get; set; }
     public int RowPos { get; protected set; }
     public int ColPos { get; protected set; }
     protected readonly MapObject[,]? Map;
 
+    public Direction Direction => _direction;
+    public Direction PendingDirection
+    {
+        get => _pendingDirection;
+        set => _pendingDirection = value;
+    }
+
     protected Entity(MapObject[,] map, int[] initialPos, Direction direction, int speed)
     {
         Map = map; 
         RowPos = initialPos[0];
         ColPos = initialPos[1];
-        Direction = direction;
+        _direction = direction;
+        _pendingDirection = _direction;
         Speed = speed;
     }
     
@@ -29,21 +37,9 @@ public abstract class Entity
      */
     protected virtual void UpdateGridPosition()
     {
-        switch (Direction)
-        {
-            case Direction.Down:
-                RowPos++;
-                break;
-            case Direction.Left:
-                ColPos--;
-                break;
-            case Direction.Up:
-                RowPos--;
-                break;
-            case Direction.Right:
-                ColPos++;
-                break;
-        }
+        var offSet = _direction.GetOffSet();
+        RowPos += offSet.Row;
+        ColPos += offSet.Col;
     }
     
     /**
@@ -65,7 +61,7 @@ public abstract class Entity
     protected virtual void EvaluateGridPosition()
     {
         MapObject nextPosition;
-        switch (Direction)
+        switch (_direction)
         {
             case Direction.Down:
                 nextPosition = Map[RowPos + 1, ColPos];
@@ -103,21 +99,10 @@ public abstract class Entity
      */
     protected virtual void LoadPendingDirection()
     {
-        switch (PendingDirection)
-        {
-            case Direction.Down:
-                ChangeDirection(1, 0);
-                break;
-            case Direction.Left:
-                ChangeDirection(0, -1);
-                break;
-            case Direction.Up:
-                ChangeDirection(-1, 0);
-                break;
-            case Direction.Right:   
-                ChangeDirection(0, 1);
-                break;
-        }
+        var offSet = _pendingDirection.GetOffSet();
+        int rowMovement = offSet.Row;
+        int colMovement = offSet.Col;
+        ChangeDirection(rowMovement, colMovement);
     }
 
     /**
@@ -164,19 +149,17 @@ public abstract class Entity
      */
     protected virtual void ChangeDirection(int movRow, int movCol)
     {
-        if (PendingDirection == Direction)
+        if (_pendingDirection == _direction)
         {
-            PendingDirection = Direction.None;
             return;
         }
         int row = RowPos;
         int col = ColPos;
         if (!EvaluateObstacleOfPosition(movRow, movCol))
         {
-            Direction = PendingDirection;
-            PendingDirection = Direction.None;
+            _direction = _pendingDirection;
             
-            switch (Direction)
+            switch (_direction)
             {
                 case Direction.Down:
                 case Direction.Up:
@@ -199,7 +182,7 @@ public abstract class Entity
     {
         int row = RowPos;
         int col = ColPos;
-        switch (Direction)
+        switch (_direction)
         {
             case Direction.Down:
                 if (EvaluateObstacleOfPosition(1, 0) && Tile.CentralPos.Y >= Map[row, col].Tile.CentralPos.Y)
@@ -233,12 +216,12 @@ public abstract class Entity
         }
 
         int colAmount = Map.GetLength(1);
-        if (col < 1 && Direction == Direction.Left)
+        if (col < 1 && _direction == Direction.Left)
         {
             ColPos = colAmount - 1;
             Tile.CentralPos = Map[row, colAmount - 1].Tile.CentralPos;
         }
-        else if (col >= colAmount - 1 && Direction == Direction.Right)
+        else if (col >= colAmount - 1 && _direction == Direction.Right)
         {
             ColPos = 1;
             Tile.CentralPos = Map[row, 0].Tile.CentralPos;
@@ -252,7 +235,7 @@ public abstract class Entity
     public void Move()
     {
         int finalSpeed = SpeedModifier <= -Speed ? Speed : Speed + SpeedModifier;
-        switch (Direction)
+        switch (_direction)
         {
             case Direction.Down:
                 Tile.Pos = Tile.Pos with { Y = Tile.Pos.Y + finalSpeed };

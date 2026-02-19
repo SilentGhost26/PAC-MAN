@@ -1,10 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
 using Capstone.Game.Data;
-using Capstone.Game.enums;
-using Capstone.Game.Models.goal;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
 
@@ -28,13 +23,12 @@ public class Blinky : Enemy
         }
         
         Player player = context.Player;
-        PendingDirection = Goal.ProcessGoal(Direction, player.Tile.CentralPos, EvaluateObstacleOfPosition);
+        _pendingDirection = GoalManager.ProcessGoal(_direction, player.Tile.CentralPos, EvaluateObstacleOfPosition);
     }
 
     public override void Reset()
     {
         base.Reset();
         IsLocked = false;
-        CanMove = true;
     }
 }

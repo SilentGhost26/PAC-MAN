@@ -1,5 +1,6 @@
 using Capstone.Game.Data;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
+using Capstone.Game.Models.enums.extensions;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
 
@@ -23,23 +24,14 @@ public class Pinky : Enemy
         
         Player player = context.Player;
         Tile goal = player.Tile;
-        switch (player.Direction)
-        {
-            case Direction.Down:
-                goal = EvaluatePlayerDirection(player, 4, 0);
-                break;
-            case Direction.Left:
-                goal = EvaluatePlayerDirection(player, 0, -4);
-                break;
-            case Direction.Up:
-                goal = EvaluatePlayerDirection(player, -4, 0);
-                break;
-            case Direction.Right:
-                goal = EvaluatePlayerDirection(player, 0, 4);
-                break;
-        }
 
-        PendingDirection = Goal.ProcessGoal(Direction, goal.CentralPos, EvaluateObstacleOfPosition);
+        var offSet = player.Direction.GetOffSet();
+        int rowMovement = offSet.Row * 4;
+        int colMovement = offSet.Col * 4;
+
+        goal = EvaluatePlayerDirection(player, rowMovement, colMovement);
+
+        _pendingDirection = GoalManager.ProcessGoal(_direction, goal.CentralPos, EvaluateObstacleOfPosition);
     }
     
     /* Evaluate the direction of the player to determinate what tile take
@@ -63,6 +55,5 @@ public class Pinky : Enemy
     {
         base.Reset();
         IsLocked = true;
-        CanMove = false;
     }
 }

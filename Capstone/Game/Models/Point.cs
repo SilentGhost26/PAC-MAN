@@ -1,6 +1,6 @@
 using System.Numerics;
 using Avalonia;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
 
 namespace Capstone.Game.Models;
 

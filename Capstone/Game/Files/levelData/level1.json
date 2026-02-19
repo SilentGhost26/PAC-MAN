@@ -24,7 +24,7 @@
       "Position" : [14,12],
       "SpawnPosition" : [14,14],
       "Direction" : "up",
-      "CanMove" : false,
+      "CanMove" : true,
       "Size": [30,30],
       "Speed" : 3,
       "DoorPosition" : [12,13]

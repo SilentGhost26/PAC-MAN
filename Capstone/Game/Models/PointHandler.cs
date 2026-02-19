@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Capstone.Game.Data;
-using Capstone.Game.enums;
-using Capstone.Game.Models.entity;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.services;
 

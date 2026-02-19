@@ -1,5 +1,4 @@
-using System.Numerics;
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 
 namespace Capstone.Game.Models;

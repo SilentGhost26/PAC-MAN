@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Capstone.Game.enums;
 using Capstone.Game.Models.entity;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Utils;
 
 namespace Capstone.Game.services;

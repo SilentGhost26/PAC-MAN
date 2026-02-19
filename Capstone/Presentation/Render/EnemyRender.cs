@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using Capstone.Game.enums;
-using Capstone.Game.Models;
 using Capstone.Game.Models.entity;
+using Capstone.Game.Models.enums;
 using Capstone.Presentation.Utils;
 
 namespace Capstone.Presentation.Render;

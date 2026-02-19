@@ -1,8 +1,8 @@
 using System;
 using System.IO;
 using System.Numerics;
-using Capstone.Game.enums;
 using Capstone.Game.Models;
+using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 
 namespace Capstone.Game.services;

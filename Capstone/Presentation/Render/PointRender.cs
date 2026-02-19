@@ -1,4 +1,4 @@
-using Capstone.Game.enums;
+using Capstone.Game.Models.enums;
 using Capstone.Presentation.Utils;
 using Point = Capstone.Game.Models.Point;
 
