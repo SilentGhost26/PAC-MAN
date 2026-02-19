@@ -1,4 +1,4 @@
 .idea
 .git
 Capstone/bin
-Capstone/obj
+Capstone/obj/Debug/**
