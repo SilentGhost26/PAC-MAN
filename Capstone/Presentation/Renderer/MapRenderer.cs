@@ -7,9 +7,9 @@ namespace Capstone.Presentation.Renderer;
 
 public class MapRenderer
 {
-    public List<GameObject> RenderMap(MapObject[,] mapObjects)
+    public List<MapObjectRender> RenderMap(MapObject[,] mapObjects)
     {
-        List<GameObject> map = new List<GameObject>();
+        List<MapObjectRender> map = new List<MapObjectRender>();
         
         for (int i = 0; i < mapObjects.GetLength(0); i++)
         {

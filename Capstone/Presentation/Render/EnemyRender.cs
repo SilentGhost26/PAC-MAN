@@ -31,7 +31,6 @@ public class EnemyRender : EntityRender
         Image = _frames[EnemyState.Alive][Direction.Left][0];
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _timer.Tick += UpdateFrame;
-        
     }
     
     private void RenderFrames()

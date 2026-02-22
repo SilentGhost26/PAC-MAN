@@ -7,9 +7,8 @@ public class Obstacle : MapObject
 {
     public WallType Type { get; private set; }
     
-    public Obstacle(Tile tile, WallType type)
+    public Obstacle(Tile tile, WallType type) : base(tile)
     {
-        Tile = tile;
         Type = type;
     }
 }

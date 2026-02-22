@@ -5,8 +5,7 @@ namespace Capstone.Game.Models;
 
 public class Hall : MapObject
 {
-    public Hall(Tile tile)
+    public Hall(Tile tile) : base(tile)
     {
-        Tile = tile;
     }
 }

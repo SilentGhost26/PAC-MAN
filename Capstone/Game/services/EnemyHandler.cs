@@ -73,7 +73,7 @@ public class EnemyHandler
          }
 
          _initialTimeElapsed += deltaTime;
-         if ((int) _initialTimeElapsed % TimeToRelease == 0 && (_initialTimeElapsed - _lastTimeCalculated) > 1)
+         if (_initialTimeElapsed >= _lastTimeCalculated + TimeToRelease)
          {
              _lastTimeCalculated = _initialTimeElapsed;
              foreach (var enemy in Enemies)

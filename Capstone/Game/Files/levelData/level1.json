@@ -1,5 +1,5 @@
 {
-  "Map" : "Map1",
+  "Map" : "Map1.csv",
   "Player": {
     "Position": [23,14],
     "Lives": 3,

@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
 using Capstone.Game.Data;
+using Capstone.Game.Models;
 using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.services;
 
-namespace Capstone.Game.Models;
+namespace Capstone.Game.services;
 
 public class PointHandler
 {
-    private const int PointsNeeded = 50;
+    private const int PointsNeeded = 100;
     
     private int _eatenPoints;
     private Point? _fruit;

@@ -1,33 +1,22 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using Capstone.Game.Data;
-using Capstone.Game.Models;
 namespace Capstone.Game.services;
 
 
 public class LevelLoader
 {
-    private static LevelLoader? _levelLoader;
     private const string DataPath = "Game/Files/levelData/";
-
-    public static LevelLoader GetLevelLoader()
-    {
-        if (_levelLoader == null)
-        {
-            _levelLoader = new LevelLoader();
-        }
-
-        return _levelLoader;
-    }
     /**
      * Load the level data of the level data file
      */
-    public LevelData? LoadLevelData(string level)
+    public static LevelData LoadLevelData(string level)
     {
-        string jsonData = File.ReadAllText($"{DataPath}{level}.json"); 
-        return JsonSerializer.Deserialize<LevelData>(jsonData);
+        string jsonData = File.ReadAllText($"{DataPath}{level}"); 
+        var data = JsonSerializer.Deserialize<LevelData>(jsonData) 
+                   ?? throw new InvalidOperationException($"The file {level} couldn't be found");
+        return data;
     }
     
 }

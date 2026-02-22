@@ -47,7 +47,7 @@
                 Width="450">
             <!-- immutable map objects -->
             <ItemsControl Width="450" Height="550"
-                          ItemsSource="{Binding GameObjects}">
+                          ItemsSource="{Binding MapObjects}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Canvas>

@@ -24,7 +24,8 @@ public class MapLoader
         MapObject?[,] map = new MapObject?[,] { };
         try
         {
-            string[] lines = File.ReadAllLines($"{_dataPath}{path}.csv");
+            string[] lines = File.ReadAllLines($"{_dataPath}{path}") 
+                             ?? throw new InvalidOperationException($"The file {path} couldn't be found");
             string[] columns = lines[0].Split(",");
             
             
