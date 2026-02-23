@@ -13,10 +13,10 @@ public class EnemyRender : EntityRender
 {
     public Enemy Enemy { get; }
     
-    private Dictionary<EnemyState, Dictionary<Direction, List<Bitmap>>> _frames;
+    private Dictionary<EnemyState, Dictionary<Direction, List<Bitmap>>> _frames; // Contains the different frames of the enemy in its different states and directions
     private int _frameCounter;
-    private readonly DispatcherTimer _timer;
-    private readonly string Path = "phantoms/";
+    private readonly DispatcherTimer _frameTimer;
+    private readonly string _path = "phantoms/";
 
     public EnemyRender(Enemy enemy)
     {
@@ -25,24 +25,27 @@ public class EnemyRender : EntityRender
         Y = enemy.Tile.Pos.Y;
         Width = enemy.Tile.Width;
         Height = enemy.Tile.Height;
-        Path += enemy.Name;
+        _path += enemy.Name;
         _frames = new Dictionary<EnemyState, Dictionary<Direction, List<Bitmap>>>();
         RenderFrames();
         Image = _frames[EnemyState.Alive][Direction.Left][0];
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-        _timer.Tick += UpdateFrame;
+        _frameTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _frameTimer.Tick += UpdateFrame;
     }
     
+    /**
+     * Render all frames that could be needed during the game
+     */
     private void RenderFrames()
     {
        var  normalFrames = new Dictionary<Direction, List<Bitmap>>();
-        normalFrames.Add(Direction.Left, LoadFrames($"{Path}/left"));
-        normalFrames.Add(Direction.Down, LoadFrames($"{Path}/down")); 
-        normalFrames.Add(Direction.Right, LoadFrames($"{Path}/right"));
-        normalFrames.Add(Direction.Up, LoadFrames($"{Path}/up"));
+        normalFrames.Add(Direction.Left, LoadImages($"{_path}/left"));
+        normalFrames.Add(Direction.Down, LoadImages($"{_path}/down")); 
+        normalFrames.Add(Direction.Right, LoadImages($"{_path}/right"));
+        normalFrames.Add(Direction.Up, LoadImages($"{_path}/up"));
 
         var afraidFrames = new Dictionary<Direction, List<Bitmap>>();
-        var died = LoadFrames("phantoms/scared");
+        var died = LoadImages("phantoms/scared");
         afraidFrames.Add(Direction.Left, died);
         afraidFrames.Add(Direction.Down, died);
         afraidFrames.Add(Direction.Right, died);
@@ -59,7 +62,11 @@ public class EnemyRender : EntityRender
         _frames.Add(EnemyState.Dead, deadFrames);
     }
 
-    private List<Bitmap> LoadFrames(string path)
+    /**
+     * Load the frames that are in pairs
+     * return : A list of images
+     */
+    private List<Bitmap> LoadImages(string path)
     {
         return new List<Bitmap>
         {
@@ -68,16 +75,22 @@ public class EnemyRender : EntityRender
         };
     }
     
+    /**
+     * Update the visual object in the view
+     */
     public override void Update()
     {
-        if (!_timer.IsEnabled)
+        if (!_frameTimer.IsEnabled)
         {
-            _timer.Start();
+            _frameTimer.Start();
         }
         X = Enemy.Tile.Pos.X;
         Y = Enemy.Tile.Pos.Y;
     }
     
+    /**
+     * Change the frame based on the timer
+     */
     private void UpdateFrame(object? sender, EventArgs e)
     {
         var state = _frames.Any(d => d.Key == Enemy.State) ? Enemy.State : EnemyState.Alive;

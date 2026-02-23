@@ -10,13 +10,9 @@ public class Inky : Enemy
 {
     public Inky(MapObject[,] map, EnemyData data) : base(map, data)
     {
-        State = EnemyState.Alive;
-        IsLocked = true;
-        
-        
-        DoorPos = Map[data.DoorPosition[0], data.DoorPosition[1]].Tile.CentralPos;
     }
 
+    // Evaluate the goal's position by the player and blinky
     public override void EvaluateGoal(GameContext context)
     {
         if (!IsPossibleEvaluateGoal())
@@ -33,11 +29,5 @@ public class Inky : Enemy
         Vector2 goal = new Vector2(playerPos.X - xPos, playerPos.Y - yPos);
 
         _pendingDirection = GoalManager.ProcessGoal(_direction, goal, EvaluateObstacleOfPosition);
-    }
-    
-    public override void Reset()
-    {
-        base.Reset();
-        IsLocked = true;
     }
 }

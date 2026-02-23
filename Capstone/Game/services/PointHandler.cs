@@ -24,6 +24,11 @@ public class PointHandler
         _loader = new PointsLoader();
     }
 
+    /**
+     * Load the points of the level based on the map and the points data
+     * map : The map where the level is running
+     * data : the points data to load the points in the level
+     */
     public List<Point> LoadPoints(MapObject[,] map, PointsData data)
     {
         Points = _loader.LoadPoints(map, data);
@@ -34,6 +39,9 @@ public class PointHandler
         return Points;
     }
     
+    /**
+     * Verify if the player has collided with a point to eat it
+     */
     public void TryEatPoint(ICollidable player)
     {
         if (Points == null)
@@ -53,8 +61,15 @@ public class PointHandler
         }
     }
 
+    /**
+     * Verify if it's possible create a fruit based on the name of points that has been eaten
+     */
     private void VerifyFruitCreation()
     {
+        if (Points is null || _fruit is null)
+        {
+            return;
+        }
         if (_eatenPoints % PointsNeeded == 0 && !Points.Contains(_fruit))
         {
             Points.Add(_fruit);

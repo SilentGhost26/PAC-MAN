@@ -7,6 +7,10 @@ namespace Capstone.Presentation.Renderer;
 
 public class MapRenderer
 {
+    /**
+     * Render the map in the game
+     * mapObjects : The logical map that will be rendered
+     */
     public List<MapObjectRender> RenderMap(MapObject[,] mapObjects)
     {
         List<MapObjectRender> map = new List<MapObjectRender>();

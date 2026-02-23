@@ -14,14 +14,14 @@ public class AudioService
     private static AudioService? _handler;
 
     private string _currentBackground;
-    public static bool IsActive { get; set; }
-    public static AudioService GetSoundHandler(bool isActive)
+    
+    public bool IsActive { get; set; }
+    public static AudioService GetSoundHandler()
     {
         if (_handler == null)
         {
             _handler = new AudioService();
         }
-        IsActive = isActive;
         return _handler;
     }
     
@@ -33,6 +33,10 @@ public class AudioService
         _currentBackground = string.Empty;
     }
 
+    /**
+     * Play a sound as the background music of the game
+     * path : The path of the audio file
+     */
     public void PlayBackgroundMusic(string path)
     {
         if (!IsActive)
@@ -54,6 +58,9 @@ public class AudioService
         };
     }
 
+    /**
+     * Restart the background music
+     */
     public void RestartBackgroundMusic()
     {
         if (!IsActive)
@@ -65,6 +72,9 @@ public class AudioService
         _background.Play();
     }
     
+    /**
+     * Stop the background music
+     */
     public void StopBackgroundMusic()
     {
         if (!IsActive)
@@ -74,6 +84,9 @@ public class AudioService
         _background.Stop();
     }
 
+    /**
+     * Start the background music
+     */
     public void StartBackgroundMusic()
     {
         if (!IsActive)
@@ -83,6 +96,10 @@ public class AudioService
         _background.Play();
     }
 
+    /**
+     * Play a sound effect from an audio file
+     * path : The path of the audio file
+     */
     public void PlaySoundEffect(string path)
     {
         if (!IsActive)

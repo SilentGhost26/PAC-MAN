@@ -6,15 +6,18 @@ namespace Capstone.Game.Models.entity;
 
 public abstract class Entity
 {
-    public Tile Tile { get; set; }
-    protected Direction _direction { get; set; }
-    protected Direction _pendingDirection { get; set; }
+    protected readonly MapObject[,] Map;
+    protected readonly int[] InitialPosition;
     public readonly int Speed;
+    
+    protected Direction _direction;
+    protected Direction _pendingDirection;
+    
+    public Tile Tile { get; set; }
     public int SpeedModifier { get; set; }
     public int RowPos { get; protected set; }
     public int ColPos { get; protected set; }
-    protected readonly MapObject[,]? Map;
-
+    
     public Direction Direction => _direction;
     public Direction PendingDirection
     {
@@ -24,12 +27,24 @@ public abstract class Entity
 
     protected Entity(MapObject[,] map, int[] initialPos, Direction direction, int speed)
     {
-        Map = map; 
-        RowPos = initialPos[0];
-        ColPos = initialPos[1];
+        Map = map;
+        InitialPosition = initialPos;
+        RowPos = InitialPosition[0];
+        ColPos = InitialPosition[1];
         _direction = direction;
         _pendingDirection = _direction;
         Speed = speed;
+    }
+
+    /**
+     * Reset the entity position
+     * Only the grid position. The pixel position is managed by the children
+     */
+    public virtual void Reset()
+    {
+        RowPos = InitialPosition[0];
+        ColPos = InitialPosition[1];
+        SpeedModifier = 0;
     }
     
     /**
@@ -60,32 +75,29 @@ public abstract class Entity
      */
     protected virtual void EvaluateGridPosition()
     {
-        MapObject nextPosition;
+        var offSet = _direction.GetOffSet();
+        MapObject nextPosition = Map[RowPos + offSet.Row, ColPos + offSet.Col];
         switch (_direction)
         {
             case Direction.Down:
-                nextPosition = Map[RowPos + 1, ColPos];
                 if (Tile.CentralPos.Y >= nextPosition.Tile.Pos.Y)
                 {
                     UpdateGridPosition();
                 }
                 break;
             case Direction.Left:
-                nextPosition = Map[RowPos, ColPos - 1];
                 if (Tile.CentralPos.X <= nextPosition.Tile.Pos.X + nextPosition.Tile.Width)
                 {
                     UpdateGridPosition();
                 }
                 break;
             case Direction.Up:
-                nextPosition = Map[RowPos - 1, ColPos];
                 if (Tile.CentralPos.Y <= nextPosition.Tile.Pos.Y + nextPosition.Tile.Height)
                 {
                     UpdateGridPosition();
                 }
                 break;
             case Direction.Right:
-                nextPosition = Map[RowPos, ColPos + 1];
                 if (Tile.CentralPos.X >= nextPosition.Tile.Pos.X)
                 {
                     UpdateGridPosition();
@@ -180,51 +192,61 @@ public abstract class Entity
      */
     protected virtual bool EvaluateObstacleCollision()
     {
-        int row = RowPos;
-        int col = ColPos;
         switch (_direction)
         {
             case Direction.Down:
-                if (EvaluateObstacleOfPosition(1, 0) && Tile.CentralPos.Y >= Map[row, col].Tile.CentralPos.Y)
+                if (EvaluateObstacleOfPosition(1, 0) && Tile.CentralPos.Y >= Map[RowPos, ColPos].Tile.CentralPos.Y)
                 {
-                    Tile.CentralPos = Map[row, col].Tile.CentralPos;
+                    Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos;
                     return true;
                 }
                 break;
                 
             case Direction.Left:
-                if (EvaluateObstacleOfPosition(0, -1) && Tile.CentralPos.X <= Map[row, col].Tile.CentralPos.X)
+                if (EvaluateObstacleOfPosition(0, -1) && Tile.CentralPos.X <= Map[RowPos, ColPos].Tile.CentralPos.X)
                 {
-                    Tile.CentralPos = Map[row, col].Tile.CentralPos;
+                    Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos;
                     return true;
                 }
                 break;
             case Direction.Up:
-                if (EvaluateObstacleOfPosition(-1, 0) && Tile.CentralPos.Y <= Map[row, col].Tile.CentralPos.Y)
+                if (EvaluateObstacleOfPosition(-1, 0) && Tile.CentralPos.Y <= Map[RowPos, ColPos].Tile.CentralPos.Y)
                 {
-                    Tile.CentralPos = Map[row, col].Tile.CentralPos;
+                    Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos;
                     return true;
                 }
                 break;
             case Direction.Right:
-                if (EvaluateObstacleOfPosition(0, 1) && Tile.CentralPos.X >= Map[row, col].Tile.CentralPos.X)
+                if (EvaluateObstacleOfPosition(0, 1) && Tile.CentralPos.X >= Map[RowPos, ColPos].Tile.CentralPos.X)
                 {
-                    Tile.CentralPos = Map[row, col].Tile.CentralPos;
+                    Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos;
                     return true;
                 }
                 break;
         }
-
+    
+        //If the entity try to go out of the map, it will return by the other extreme
+        int rowAmount = Map.GetLength(0);
         int colAmount = Map.GetLength(1);
-        if (col < 1 && _direction == Direction.Left)
+        if (ColPos < 1 && _direction == Direction.Left) // From left to right
         {
             ColPos = colAmount - 1;
-            Tile.CentralPos = Map[row, colAmount - 1].Tile.CentralPos;
+            Tile.CentralPos = Map[RowPos, colAmount - 1].Tile.CentralPos;
         }
-        else if (col >= colAmount - 1 && _direction == Direction.Right)
+        else if (ColPos >= colAmount - 1 && _direction == Direction.Right) // From right to left
         {
             ColPos = 1;
-            Tile.CentralPos = Map[row, 0].Tile.CentralPos;
+            Tile.CentralPos = Map[RowPos, 0].Tile.CentralPos;
+        }
+        else if (RowPos < 1 && _direction == Direction.Up) // From up to down
+        {
+            RowPos = rowAmount - 1;
+            Tile.CentralPos = Map[rowAmount - 1, ColPos].Tile.CentralPos;
+        }
+        else if (RowPos >= rowAmount - 1 && _direction == Direction.Down) // From down to up
+        {
+            RowPos = 1;
+            Tile.CentralPos = Map[0, ColPos].Tile.CentralPos;
         }
         return false;
     }

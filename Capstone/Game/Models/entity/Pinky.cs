@@ -1,5 +1,4 @@
 using Capstone.Game.Data;
-using Capstone.Game.Models.enums;
 using Capstone.Game.Models.enums.extensions;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
@@ -8,13 +7,13 @@ namespace Capstone.Game.Models.entity;
 
 public class Pinky : Enemy
 {
+    private const int Ratio = 4;
+    
     public Pinky(MapObject[,] map, EnemyData data) : base(map, data)
     {
-        State = EnemyState.Alive;
-        IsLocked = true;
-        DoorPos = Map[data.DoorPosition[0], data.DoorPosition[1]].Tile.CentralPos;
     }
 
+    // Evaluate the goal's position by 4 tile ratios
     public override void EvaluateGoal(GameContext context)
     {
         if (!IsPossibleEvaluateGoal())
@@ -26,8 +25,8 @@ public class Pinky : Enemy
         Tile goal = player.Tile;
 
         var offSet = player.Direction.GetOffSet();
-        int rowMovement = offSet.Row * 4;
-        int colMovement = offSet.Col * 4;
+        int rowMovement = offSet.Row * Ratio;
+        int colMovement = offSet.Col * Ratio;
 
         goal = EvaluatePlayerDirection(player, rowMovement, colMovement);
 
@@ -49,11 +48,5 @@ public class Pinky : Enemy
         }
 
         return player.Tile;
-    }
-    
-    public override void Reset()
-    {
-        base.Reset();
-        IsLocked = true;
     }
 }

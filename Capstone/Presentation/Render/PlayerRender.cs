@@ -14,8 +14,8 @@ public class PlayerRender : EntityRender
     public Player Player { get; }
     private List<Bitmap> _frames;
     private int _frameCounter;
-    private readonly DispatcherTimer _timer;
-    private readonly string Path = "player/";
+    private readonly DispatcherTimer _frameTimer;
+    private readonly string _path = "player/";
 
     public PlayerRender(Player player)
     {
@@ -26,30 +26,39 @@ public class PlayerRender : EntityRender
         Height = player.Tile.Height;
         RenderFrames();
         Image = _frames[0];
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-        _timer.Tick += UpdateFrame;
+        _frameTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _frameTimer.Tick += UpdateFrame;
     }
 
+    /**
+     * Update the visual object in the view
+     */
     public override void Update()
     {
-        if (!_timer.IsEnabled)
+        if (!_frameTimer.IsEnabled)
         {
-            _timer.Start();
+            _frameTimer.Start();
         }
         X = Player.Tile.Pos.X;
         Y = Player.Tile.Pos.Y;
     }
-    
+
+    /**
+     * Render all frames that could be needed during the game
+     */
     private void RenderFrames()
     {
         _frames = new List<Bitmap>
         {
-            ImageLoader.LoadImage($"{Path}1.png"),
-            ImageLoader.LoadImage($"{Path}2.png"),
-            ImageLoader.LoadImage($"{Path}3.png")
+            ImageLoader.LoadImage($"{_path}1.png"),
+            ImageLoader.LoadImage($"{_path}2.png"),
+            ImageLoader.LoadImage($"{_path}3.png")
         };
     }
     
+    /**
+     * Change the frame based on the timer
+     */
     private void UpdateFrame(object? sender, EventArgs e)
     {
         Image = _frames[_frameCounter];

@@ -22,20 +22,12 @@ public class GameEngine
     public event Action<Point>? PointEaten;
     public event Action<Point>? PointCreated;
     
-    private readonly MapLoader _mapLoader;
     private readonly EnemyHandler _enemyHandler;
-    private readonly ScoreService _scoreService;
-    private readonly AudioService _audioService;
-    private readonly LevelData _levelData;
     private readonly GameContext _gameContext;
     
     private PointHandler _pointHandler;
 
     private Player _player;
-    private Enemy _blinky;
-    private Enemy _pinky;
-    private Enemy _inky;
-    private Enemy _clyde;
     private int _extraLivesEarned;
 
     public int Score { get; private set; }
@@ -53,6 +45,10 @@ public class GameEngine
         _pointHandler.PointCreated += HandlePointCreated;
     }
 
+    /**
+     * Execute the game logic system
+     * deltaTime : Time interval since the last tick execution
+     */
     public void Tick(float deltaTime)
     {
         _player.Update();
@@ -62,12 +58,19 @@ public class GameEngine
         _enemyHandler.EvaluateEnemyCollision(_player);
     }
 
+    /**
+     * Reset the positions of the entities
+     */
     public void ResetPositions()
     {
         _enemyHandler.ResetEnemies();
         _player.Reset();
     }
 
+    /**
+     * Restart all game
+     * initialLives : The initial lives that the player will have after the restart
+     */
     public void RestartAll(int initialLives)
     {
         Score = 0;
@@ -78,11 +81,18 @@ public class GameEngine
         ResetPositions();
     }
 
+    /**
+     * Set the direction as pending direction in the player
+     * direction : The direction that will be set
+     */
     public void SetPlayerDirection(Direction direction)
     {
         _player.PendingDirection = direction;
     }
 
+    /**
+     * Replace the point handler to restart the points system
+     */
     public void ReplacePointHandler(PointHandler handler)
     {
         _pointHandler.PointEaten -= HandlePointEaten;
@@ -94,6 +104,10 @@ public class GameEngine
         _pointHandler.PointCreated += HandlePointCreated;
     }
     
+    /**
+     * Handles the event when a point is eaten.
+     * point : The point that was eaten
+     */
     private void HandlePointEaten(Point point)
     {
         Score += point.PointValue;
@@ -106,6 +120,7 @@ public class GameEngine
         else if (point.Type == PointType.Fruit && _extraLivesEarned < MaxLivesToEarn)
         {
             _player.Lives++;
+            _extraLivesEarned++;
             LivesChanged?.Invoke(Lives);
             ExtraLifeEarned?.Invoke();
         }
@@ -116,11 +131,19 @@ public class GameEngine
         }
     }
 
+    /**
+     * Handles the event when a point is created
+     * point : The point that was created
+     */
     private void HandlePointCreated(Point point)
     {
         PointCreated?.Invoke(point);
     }
 
+    /**
+     * Handle the event when an enemy collides with the player
+     * enemy : The enemy that has collided with the player
+     */
     private void HandleEnemyCollision(Enemy enemy)
     {
         if (enemy.State == EnemyState.Alive)
@@ -136,6 +159,7 @@ public class GameEngine
             {
                 PlayerDied?.Invoke();
             }
+            LivesChanged.Invoke(Lives);
         }
         else if (enemy.State == EnemyState.Scared)
         {

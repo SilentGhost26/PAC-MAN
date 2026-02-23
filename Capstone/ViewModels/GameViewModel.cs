@@ -25,9 +25,9 @@ public partial class GameViewModel : ViewModelBase
     [ObservableProperty] private int _score;
     [ObservableProperty] private int _highScore;
     [ObservableProperty] private bool _gameOver;
-    [ObservableProperty] private bool _gameReset;
+    [ObservableProperty] private bool _isFirstMovement;
     [ObservableProperty] private bool _gamePaused;
-    [ObservableProperty] private bool _nextLevel;
+    [ObservableProperty] private bool _canGoToNextLevel;
     [ObservableProperty] private bool _showSaveDialog;
     [ObservableProperty] private bool _canSave;
     [ObservableProperty] private string _userName;
@@ -54,7 +54,8 @@ public partial class GameViewModel : ViewModelBase
         _levelData = LevelLoader.LoadLevelData("level1.json");
         
         _mapLoader = new MapLoader();
-        _audioService = AudioService.GetSoundHandler(sound);
+        _audioService = AudioService.GetSoundHandler();
+        _audioService.IsActive = sound;
         _scoreService = new ScoreService();
         
         var world = GameFactory.Build(_levelData);
@@ -71,7 +72,7 @@ public partial class GameViewModel : ViewModelBase
         _timer.Interval = TimeSpan.FromMilliseconds(TimeBetweenFrames);
         _timer.Tick += TimerTick;
         
-        GameReset = true;
+        IsFirstMovement = true;
         
         _audioService.PlayBackgroundMusic("music.mp3");
         _audioService.PlaySoundEffect("start.mp3");
@@ -79,6 +80,9 @@ public partial class GameViewModel : ViewModelBase
         Lives = _engine.Lives;
     }
 
+    /**
+     * Subscribe to the different events that the game engine has
+     */
     private void SubscribeToEvents()
     {
         _engine.ScoreChanged += value => Score = value;
@@ -92,6 +96,9 @@ public partial class GameViewModel : ViewModelBase
 
     }
 
+    /**
+     * Restart the positions of the entities and restart the background music
+     */
     private void OnPlayerDied()
     {
         _audioService.RestartBackgroundMusic();
@@ -99,6 +106,9 @@ public partial class GameViewModel : ViewModelBase
         ResetEntities();
     }
 
+    /**
+     * Show the game over menu
+     */
     private void OnGameOver()
     {
         _audioService.StopBackgroundMusic();
@@ -107,16 +117,23 @@ public partial class GameViewModel : ViewModelBase
         ResetEntities();
     }
 
+    /**
+     * Show the win menu
+     */
     private void OnLevelCompleted()
     {
         _audioService.StopBackgroundMusic();
         _audioService.PlaySoundEffect("win.mp3");
-        NextLevel = true;
+        CanGoToNextLevel = true;
         GameOver  = true;
         ResetEntities();
     }
 
-    private void InitPoints(MapObject[,] map)
+    /**
+     * Load and replace the points in the game engine and the observable collection
+     * map : the current map
+     */
+    private void LoadPoints(MapObject[,] map)
     {
         Points = new ObservableCollection<PointRender>();
         var newHandler = new PointHandler();
@@ -126,14 +143,18 @@ public partial class GameViewModel : ViewModelBase
         {
             Points.Add(new PointRender(point));
         }
+        OnPropertyChanged(nameof(Points));
     }
     
+    /**
+     * Method that execute every tick in the game
+     */
     private void TimerTick(object sender, EventArgs e)
     {
         var currentTime = _stopwatch.Elapsed;
         var deltaTime = (float)(currentTime - _lastUpdate).TotalSeconds;
         _lastUpdate = currentTime;
-        if (GameReset)
+        if (IsFirstMovement)
         {
             return;
         }
@@ -142,6 +163,9 @@ public partial class GameViewModel : ViewModelBase
         UpdateEntityRenders();
     }
 
+    /**
+     * Update the visible positions of the observable objects
+     */
     private void UpdateEntityRenders()
     {
         foreach (var entityRender in Entities)
@@ -150,6 +174,10 @@ public partial class GameViewModel : ViewModelBase
         }
     }
 
+    /**
+     * Handles the event when a point is eaten.
+     * point : The point that was eaten
+     */
     private void OnPointEaten(Point point)
     {
         _audioService.PlaySoundEffect("eat.mp3");
@@ -163,6 +191,10 @@ public partial class GameViewModel : ViewModelBase
         Points.Remove(pointRender);
     }
     
+    /**
+     * Handles the event when a key is pressed.
+     * key : the key that was pressed
+     */
     public void OnKeyPressed(Key key)
     {
         switch (key)
@@ -182,13 +214,16 @@ public partial class GameViewModel : ViewModelBase
             case Key.Escape:
                 if (!GameOver && !ShowSaveDialog)
                 {
-                    GameReset = false;
+                    IsFirstMovement = false;
                     Pause();
                 }
                 break;
         }
     }
 
+    /**
+     * Validate the format of the userName when the player is trying to save the score
+     */
     partial void OnUserNameChanged(string value)
     {
         CanSave = !string.IsNullOrWhiteSpace(value) && 
@@ -196,6 +231,9 @@ public partial class GameViewModel : ViewModelBase
                   value.Length <= 20;
     }
 
+    /**
+     * Reset the entities position and the timers.
+     */
     private void ResetEntities()
     {
         _timer.Stop();
@@ -203,9 +241,12 @@ public partial class GameViewModel : ViewModelBase
         _lastUpdate = TimeSpan.Zero;
         _engine.ResetPositions();
         UpdateEntityRenders();
-        GameReset = true;
+        IsFirstMovement = true;
     }
 
+    /**
+     * Show the pause menu and stop the game
+     */
     [RelayCommand]
     private void Pause()
     {
@@ -225,35 +266,44 @@ public partial class GameViewModel : ViewModelBase
         }
     }
     
+    /**
+     * Restart all game to the initial state
+     */
     [RelayCommand]
     private void Restart()
     {
         _engine.RestartAll(_levelData.Player.Lives);
         var map = _mapLoader.LoadMap(_levelData.Map);
-        InitPoints(map);
+        LoadPoints(map);
         GameOver   = false;
         GamePaused = false;
-        NextLevel  = false;
+        CanGoToNextLevel  = false;
 
         ResetEntities();
         _audioService.RestartBackgroundMusic();
         _audioService.PlaySoundEffect("start.mp3");
     }
 
+    /**
+     * Restart the game, but the score is persisted
+     */
     [RelayCommand]
     private void Continue()
     {
         MapObject[,] map = _mapLoader.LoadMap(_levelData.Map);
-        InitPoints(map);
+        LoadPoints(map);
         GameOver = false;
         GamePaused = false;
-        NextLevel = false;
+        CanGoToNextLevel = false;
         
         ResetEntities();
         _audioService.RestartBackgroundMusic();
         _audioService.PlaySoundEffect("start.mp3");
     }
 
+    /**
+     * Show the save menu
+     */
     [RelayCommand]
     private void Save()
     {
@@ -261,6 +311,9 @@ public partial class GameViewModel : ViewModelBase
         UserName = string.Empty;
     }
 
+    /**
+     * Return to the main menu
+     */
     [RelayCommand]
     private void Exit()
     {
@@ -268,6 +321,9 @@ public partial class GameViewModel : ViewModelBase
         _parent.CurrentPage = new MainMenuViewModel(_parent);
     }
 
+    /**
+     * Save the score through the score service
+     */
     [RelayCommand]
     private void ConfirmSave()
     {
@@ -291,6 +347,9 @@ public partial class GameViewModel : ViewModelBase
         }
     }
 
+    /**
+     * Close the save menu
+     */
     [RelayCommand]
     private void CancelSave()
     {
@@ -298,6 +357,9 @@ public partial class GameViewModel : ViewModelBase
         UserName = string.Empty;
     }
 
+    /**
+     * Load the highest score in the menu
+     */
     private void LoadHighestScore()
     {
         var highest = _scoreService.GetHighestScore();

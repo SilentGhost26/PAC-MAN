@@ -22,9 +22,12 @@ public class ScoreRepositoryImpl : ScoreRepository
 
         return _repository;
     }
-
+    
+    /**
+     * Initialize the table on the database if it doesn't exist
+     */
     private static void InitializeTable()
-    {
+    {   
         using var connection = new SqliteConnection(_database);
         connection.Open();
 
@@ -38,6 +41,9 @@ public class ScoreRepositoryImpl : ScoreRepository
         command.ExecuteNonQuery();
     }
 
+    /**
+     * Insert a record on sqlite
+     */
     public bool Insert(Score score)
     {
         using var connection = new SqliteConnection(_database);
@@ -55,6 +61,9 @@ public class ScoreRepositoryImpl : ScoreRepository
         return affectedRows > 0;
     }
 
+    /**
+     * Get all records from the sqlite database
+     */
     public List<Score> GetAll()
     {
         List<Score> list = new List<Score>();

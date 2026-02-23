@@ -17,6 +17,12 @@ public class ScoreService
         _repository = ScoreRepositoryImpl.GetRepository();
     }
 
+    /**
+     * Save the score in the database
+     * dto : The score information that will be saved
+     * return : true if was saved
+     * return : false if was not saved
+     */
     public bool SaveScore(ScoreDto dto)
     {
         if (dto.ScoreValue <= 0 || string.IsNullOrEmpty(dto.UserName))
@@ -33,6 +39,10 @@ public class ScoreService
         return _repository.Insert(score);
     }
 
+    /**
+     * Get all scores from the database
+     * return : A list of scoreDto
+     */
     public List<ScoreDto> GetAllScore()
     {
         var scores = _repository.GetAll();
@@ -47,6 +57,10 @@ public class ScoreService
         .ToList();
     }
 
+    /**
+     * Get the highest score of the database
+     * return : the highest value
+     */
     public int GetHighestScore()
     {
         var scores = _repository.GetAll();

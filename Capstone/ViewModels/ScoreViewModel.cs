@@ -19,11 +19,17 @@ public partial class ScoreViewModel : ViewModelBase
         LoadScores();
     }
 
+    /**
+     * Load the scores to the table
+     */
     private void LoadScores()
     {
         Scores =  new ObservableCollection<ScoreDto>(_scoreService.GetAllScore());
     }
 
+    /**
+     * Return to the main menu
+     */
     [RelayCommand]
     private void Return()
     {

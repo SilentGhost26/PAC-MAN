@@ -18,6 +18,9 @@ public class PointRender : GameObject
         LoadFrame();
     }
     
+    /**
+     * Load the frame based on the pointType
+     */
     private void LoadFrame()
     {
         Image = Point.Type switch

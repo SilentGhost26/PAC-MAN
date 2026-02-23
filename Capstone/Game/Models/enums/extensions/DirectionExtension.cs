@@ -4,6 +4,11 @@ namespace Capstone.Game.Models.enums.extensions;
 
 public static class DirectionExtension
 {
+    /**
+     * Get the reverse direction.
+     * direction : Direction that is using the method
+     * return : The reverse direction
+     */
     public static Direction Reverse(this Direction direction)
     {
         return direction switch
@@ -16,6 +21,11 @@ public static class DirectionExtension
         };
     }
 
+    /**
+     * Get the relative movement that must trace the direction.
+     * direction : Direction that is using the method
+     * return : The offSet of the direction
+     */
     public static Offset GetOffSet(this Direction direction)
     {
         return direction switch

@@ -8,15 +8,9 @@
              x:DataType="vm:GameViewModel"
              KeyDown="InputElement_OnKeyDown"
              Focusable="True" FocusAdorner="{x:Null}">
-    
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:GameViewModel/>
-    </Design.DataContext>
-    
-    <Grid ShowGridLines="True" ColumnDefinitions="1*,3*,1*"
-          RowDefinitions="1*, 5*" >
+    <Grid ColumnDefinitions="1*,3*,1*"
+          RowDefinitions="1*, 5*" 
+          Background="#0A0E1D">
         <!-- Pause section -->
         <StackPanel Margin="10"
                     Grid.Row="0" Grid.Column="0">
@@ -26,25 +20,37 @@
         </StackPanel>
         
         <!-- High Score section -->
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
-            Grid.Row="0" Grid.Column="1">
-            <TextBlock FontSize="20" Text="High Score"/>
-            <TextBlock HorizontalAlignment="Center" Text="{Binding HighScore}"/>
-        </StackPanel>
+        <Border Grid.Row="0" Grid.Column="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="#191933"
+                CornerRadius="5"
+                Padding="10">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock FontSize="20" Text="HIGH SCORE"/>
+                <TextBlock HorizontalAlignment="Center" Text="{Binding HighScore}"/>
+            </StackPanel>
+        </Border>
+        
         
         <!-- Score and lives section -->
-        <StackPanel HorizontalAlignment="Center"
-            Grid.Row="1" Grid.Column="2">
-            <TextBlock FontSize="20">Score</TextBlock>
-            <TextBlock HorizontalAlignment="Center" Text="{Binding Score}"/>
-            <TextBlock FontSize="20" Margin="0 20 0 0">Lives</TextBlock>
-            <TextBlock HorizontalAlignment="Center" Text="{Binding Lives}"/>
-        </StackPanel>
-        
+        <Border Grid.Row="1" Grid.Column="2"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Background="#191933"
+                CornerRadius="5"
+                Padding="10">
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock FontSize="20" Text="SCORE"/>
+                <TextBlock HorizontalAlignment="Center" Text="{Binding Score}"/>
+                <TextBlock FontSize="20" Margin="0 20 0 0" Text="LIVES"/>
+                <TextBlock HorizontalAlignment="Center" Text="{Binding Lives}"/>
+            </StackPanel>
+        </Border>
         
         <!-- playable section -->
         <Canvas Grid.Row="1" Grid.Column="1" 
-                Width="450">
+                Width="450" Background="#080C20">
             <!-- immutable map objects -->
             <ItemsControl Width="450" Height="550"
                           ItemsSource="{Binding MapObjects}">
@@ -100,102 +106,47 @@
                     ZIndex="2" CornerRadius="10">
                 <StackPanel Margin="20" Spacing="5">
                     <TextBlock Text="GAME PAUSED"
-                               FontFamily="RETROTECH"
                                FontSize="52"
-                               FontWeight="Bold"
                                Foreground="LightPink"/>
                     <Button Content="RETURN" HorizontalAlignment="Center"
-                            FontFamily="RETROTECH"
                             FontSize="32"
-                            FontWeight="Bold"
-                            Foreground="Brown"
-                            Background="{x:Null}"
-                            Command="{Binding PauseCommand}"
-                            Focusable="False"/>
+                            Command="{Binding PauseCommand}"/>
                     <Button Content="RESTART" HorizontalAlignment="Center"
-                            FontFamily="RETROTECH"
-                            FontSize="32"
-                            FontWeight="Bold"
-                            Foreground="Brown"
                             Background="{x:Null}"
-                            Command="{Binding RestartCommand}"
-                            Focusable="False"/>
+                            Command="{Binding RestartCommand}"/>
                     <Button Content="SAVE AND EXIT" HorizontalAlignment="Center"
-                            FontFamily="RETROTECH"
-                            FontSize="32"
-                            FontWeight="Bold"
-                            Foreground="Brown"
-                            Background="{x:Null}"
-                            Command="{Binding SaveCommand}"
-                            Focusable="False"/>
+                            Command="{Binding SaveCommand}"/>
                     <Button Content="EXIT" HorizontalAlignment="Center"
-                            FontFamily="RETROTECH"
-                            FontSize="32"
-                            FontWeight="Bold"
-                            Foreground="Brown"
-                            Background="{x:Null}"
-                            Command="{Binding ExitCommand}"
-                            Focusable="False"/>
+                            Command="{Binding ExitCommand}"/>
                 </StackPanel>
             </Border>
             
             <!-- Game over menu -->
             <StackPanel Canvas.Left="90" Canvas.Top="200" IsVisible="{Binding GameOver}" ZIndex="2">
                 <TextBlock Text="GAME OVER"
-                           FontFamily="RETROTECH"
                            FontSize="52"
-                           FontWeight="Bold"
                            Foreground="LightPink"
-                           IsVisible="{Binding !NextLevel}"/>
+                           IsVisible="{Binding !CanGoToNextLevel}"/>
                 <TextBlock Text="WIN"
-                           FontFamily="RETROTECH"
                            FontSize="52"
-                           FontWeight="Bold"
                            Foreground="LightPink"
                            HorizontalAlignment="Center"
-                           
-                           IsVisible="{Binding NextLevel}"/>
+                           IsVisible="{Binding CanGoToNextLevel}"/>
                 <Button Content="CONTINUE" HorizontalAlignment="Center"
-                        FontFamily="RETROTECH"
-                        FontSize="32"
-                        FontWeight="Bold"
-                        Foreground="Brown"
-                        Background="{x:Null}"
                         Command="{Binding ContinueCommand}"
-                        Focusable="False"
-                        IsVisible="{Binding NextLevel}"/>
+                        IsVisible="{Binding CanGoToNextLevel}"/>
                 <Button Content="SAVE AND EXIT" HorizontalAlignment="Center"
-                        FontFamily="RETROTECH"
-                        FontSize="32"
-                        FontWeight="Bold"
-                        Foreground="Brown"
-                        Background="{x:Null}"
-                        Command="{Binding SaveCommand}"
-                        Focusable="False"/>
+                        Command="{Binding SaveCommand}"/>
                 <Button Content="RESTART" HorizontalAlignment="Center"
-                        FontFamily="RETROTECH"
-                        FontSize="32"
-                        FontWeight="Bold"
-                        Foreground="Brown"
-                        Background="{x:Null}"
-                        Focusable="False"
                         Command="{Binding RestartCommand}"/>
                 <Button Content="EXIT" HorizontalAlignment="Center"
-                        FontFamily="RETROTECH"
-                        FontSize="32"
-                        FontWeight="Bold"
-                        Foreground="Brown"
-                        Background="{x:Null}"
-                        Focusable="False"
                         Command="{Binding ExitCommand}"/>
             </StackPanel>
             
             <!-- Help text -->
-            <StackPanel Canvas.Left="120" Canvas.Top="430" IsVisible="{Binding GameReset}">
+            <StackPanel Canvas.Left="120" Canvas.Top="430" IsVisible="{Binding IsFirstMovement}">
                 <TextBlock Text="Press Esc key"
-                           FontFamily="RETROTECH"
                            FontSize="32"
-                           FontWeight="Bold"
                            Foreground="NavajoWhite"/>
             </StackPanel>
             
@@ -211,9 +162,7 @@
                 <StackPanel Margin="20" Spacing="15">
                     
                     <TextBlock Text="SAVE YOUR SCORE"
-                               FontFamily="RETROTECH"
                                FontSize="28"
-                               FontWeight="Bold"
                                Foreground="LightPink"
                                HorizontalAlignment="Center"/>
                     
@@ -221,7 +170,6 @@
                                 HorizontalAlignment="Center"
                                 Spacing="10">
                         <TextBlock Text="SCORE:"
-                                   FontFamily="RETROTECH"
                                    FontSize="20"
                                    Foreground="NavajoWhite"/>
                         <TextBlock Text="{Binding Score}"
@@ -232,7 +180,6 @@
                     
                     <StackPanel Spacing="5">
                         <TextBlock Text="ENTER YOUR NAME:"
-                                   FontFamily="RETROTECH"
                                    FontSize="16"
                                    Foreground="NavajoWhite"/>
                         <TextBox Text="{Binding UserName, Mode=TwoWay}"
@@ -259,28 +206,36 @@
                         <Button Content="SAVE"
                                 Command="{Binding ConfirmSaveCommand}"
                                 IsEnabled="{Binding CanSave}"
-                                FontFamily="RETROTECH"
                                 FontSize="20"
-                                FontWeight="Bold"
                                 Foreground="White"
                                 Background="#533483"
                                 Padding="30 10"
-                                CornerRadius="5"
-                                Focusable="False"/>
+                                CornerRadius="5"/>
                         <Button Content="CANCEL"
                                 Command="{Binding CancelSaveCommand}"
-                                FontFamily="RETROTECH"
                                 FontSize="20"
-                                FontWeight="Bold"
                                 Foreground="White"
                                 Background="#8b2635"
                                 Padding="30 10"
-                                CornerRadius="5"
-                                Focusable="False"/>
+                                CornerRadius="5"/>
                     </StackPanel>
                     
                 </StackPanel>
             </Border>
         </Canvas>
+        <Grid.Styles>
+            <Style Selector="TextBlock">
+                <Setter Property="FontFamily" Value="RETROTECH"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+            </Style>
+            <Style Selector="Button">
+                <Setter Property="FontFamily" Value="RETROTECH"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Foreground" Value="Brown"/>
+                <Setter Property="Background" Value="{x:Null}"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="FontSize" Value="32"/>
+            </Style>
+        </Grid.Styles>
     </Grid>
 </UserControl>

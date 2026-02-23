@@ -16,6 +16,7 @@ public abstract class Enemy : Entity, ICollidable
     protected readonly int[] InitialPosition;
     protected readonly int[] SpawnPosition;
     protected readonly bool DefaultMovementState;
+    protected readonly bool DefaultInHouseState;
     protected Vector2 DoorPos;
         
     private EnemyState _state;
@@ -39,23 +40,27 @@ public abstract class Enemy : Entity, ICollidable
     protected IGoal GoalManager { get; set; }
     protected int LastDecisionRow { get; set; }
     protected int LastDecisionCol { get; set; }
-    protected bool IsLocked;
+    protected bool IsInHouse;
     
     
     protected Enemy(MapObject[,] map, EnemyData data) : base(map, data.Position, Direction.Left, data.Speed)
     {
-        InitialPosition = data.Position;
-        SpawnPosition = data.SpawnPosition;
-        Vector2 enemyPos = Map[RowPos, ColPos].Tile.CentralPos;
-        Tile = new Tile(new Vector2(), data.Size[0], data.Size[1]);
-        Tile.CentralPos = enemyPos;
-        GoalManager = new GoalManager(Tile, 32, 32, _direction.Reverse());
-        Tile.CentralPos = Tile.CentralPos with { X = Map[RowPos, ColPos].Tile.Pos.X };
-        Name = data.Name;
-        DefaultMovementState = data.CanMove;
-        CanMove = DefaultMovementState;
         LastDecisionRow = -1;
         LastDecisionCol = -1;
+        InitialPosition = data.Position;
+        SpawnPosition = data.SpawnPosition;
+        Name = data.Name;
+        DefaultMovementState = data.CanMove;
+        DefaultInHouseState = data.IsInHouse;
+        Tile = new Tile(new Vector2(), data.Size[0], data.Size[1]);
+        Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos with{X = Map[RowPos, ColPos].Tile.Pos.X };
+        CanMove = DefaultMovementState;
+        IsInHouse = DefaultInHouseState;
+        var mapObjectWidht = Map[0, 0].Tile.Width;
+        var mapObjectHeight = Map[0, 0].Tile.Width;
+        GoalManager = new GoalManager(Tile, mapObjectWidht, mapObjectHeight, _direction.Reverse());
+        State = EnemyState.Alive;
+        DoorPos = Map[data.DoorPosition[0], data.DoorPosition[1]].Tile.CentralPos;
     }
     
     /**
@@ -70,6 +75,7 @@ public abstract class Enemy : Entity, ICollidable
         {
             base.Update();
             EvaluateInHousePosition();
+            EvaluateCrossingDoor();
         }
     }
     
@@ -112,18 +118,17 @@ public abstract class Enemy : Entity, ICollidable
     /**
      * Reset the enemy to initial position
      */
-    public virtual void Reset()
+    public override void Reset()
     {
+        base.Reset();
         LastDecisionRow = -1;
         LastDecisionCol = -1;
-        RowPos = InitialPosition[0];
-        ColPos = InitialPosition[1];
         Tile.CentralPos = Map[RowPos, ColPos].Tile.CentralPos with{X = Map[RowPos, ColPos].Tile.Pos.X };
         _direction = Direction.Left;
         State = EnemyState.Alive;
         _pendingDirection = _direction;
         CanMove = DefaultMovementState;
-        SpeedModifier = 0;
+        IsInHouse = DefaultInHouseState;
     }
     
     protected Direction GetRandomDirection()
@@ -136,6 +141,9 @@ public abstract class Enemy : Entity, ICollidable
         return directions[randIndex];
     }
 
+    /**
+    * Get the bounds of the collidable object
+    */
     public Rect GetBounds() 
     {
         float width = Tile.Width / 2;
@@ -144,12 +152,19 @@ public abstract class Enemy : Entity, ICollidable
         float y = Tile.CentralPos.Y - height / 2;
         
         return new Rect(x, y, width, height);
-    } 
+    }
+    
+    /**
+     * Verify if the enemy has collided with another collidable object
+     */
     public bool CollidesWith(ICollidable collidable)
     {
         return GetBounds().Intersects(collidable.GetBounds());
     }
 
+    /**
+     * Override the base method to add the validation when the enemy is dead or alive
+     */
     protected override bool EvaluateObstacleOfPosition(int movRow, int movCol)
     {
         if (!VerifyLimits(movRow, movCol))
@@ -160,8 +175,8 @@ public abstract class Enemy : Entity, ICollidable
         int col = ColPos + movCol;
         if (Map[row, col] is Obstacle obstacle)
         {
-            if ((State == EnemyState.Dead && obstacle.Type == WallType.Door && !IsLocked) 
-                || (State == EnemyState.Alive && obstacle.Type == WallType.Door && IsLocked))
+            if ((State == EnemyState.Dead && obstacle.Type == WallType.Door && !IsInHouse) 
+                || (State == EnemyState.Alive && obstacle.Type == WallType.Door && IsInHouse))
             {
                 return false;
             }
@@ -170,6 +185,11 @@ public abstract class Enemy : Entity, ICollidable
         return false;
     }
 
+    /**
+     * Validate if there are not any inconvenient to be able to evaluate the goal based on the gameContext
+     * return false if is not possible evaluate the goal based en the gameContext
+     * return true if is possible evaluate the goal
+     */
     protected bool IsPossibleEvaluateGoal()
     {
         if (LastDecisionRow == RowPos && LastDecisionCol == ColPos)
@@ -181,13 +201,12 @@ public abstract class Enemy : Entity, ICollidable
             _pendingDirection = GetRandomDirection();
             return false;
         }
-
-        if (State == EnemyState.Dead )
+        if (State == EnemyState.Dead)
         {
             _pendingDirection = GoalManager.ProcessGoal(_direction, Map[SpawnPosition[0], SpawnPosition[1]].Tile.CentralPos, EvaluateObstacleOfPosition);
             return false;
         }
-        if (IsLocked)
+        if (IsInHouse)
         {
             _pendingDirection = GoalManager.ProcessGoal(_direction, DoorPos, EvaluateObstacleOfPosition);
             return false;
@@ -195,29 +214,38 @@ public abstract class Enemy : Entity, ICollidable
         return true;
     }
 
+    /**
+     * Validate if the enemy has come to the house to revive
+     */
     private void EvaluateInHousePosition()
+    {
+        if (RowPos == SpawnPosition[0] && ColPos == SpawnPosition[1] && !(LastDecisionRow == RowPos && LastDecisionCol == ColPos))
+        {
+            LastDecisionRow = RowPos;
+            LastDecisionCol = ColPos;
+            SpeedModifier = 0;
+            IsInHouse = true;
+            State = EnemyState.Alive;
+        }
+    }
+
+    /**
+     * Validate if the phantom has crossed the door to leave of house
+     */
+    private void EvaluateCrossingDoor()
     {
         var mapObject = Map[RowPos, ColPos];
         if (mapObject is Obstacle obstacle)
         {
             if (obstacle.Type == WallType.Door && !(LastDecisionRow == RowPos && LastDecisionCol == ColPos))
             {
-                if (IsLocked && State == EnemyState.Alive)
+                if (IsInHouse && State == EnemyState.Alive)
                 {
                     LastDecisionRow = RowPos;
                     LastDecisionCol = ColPos;
-                    IsLocked = false;
+                    IsInHouse = false;
                 }
             }
-        }
-        
-        if (RowPos == SpawnPosition[0] && ColPos == SpawnPosition[1] && !(LastDecisionRow == RowPos && LastDecisionCol == ColPos))
-        {
-            LastDecisionRow = RowPos;
-            LastDecisionCol = ColPos;
-            SpeedModifier = 0;
-            IsLocked = true;
-            State = EnemyState.Alive;
         }
     }
 }

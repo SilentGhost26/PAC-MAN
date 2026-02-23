@@ -6,7 +6,7 @@ public class EnemyData
     public int[] Position { get; set; }
     public int[] SpawnPosition { get; set; }
     public bool CanMove { get; set; }
-    public string Direction { get; set; }
+    public bool IsInHouse { get; set; }
     public int[] Size { get; set; }
     public int Speed { get; set; }
     public int[] DoorPosition { get; set; }

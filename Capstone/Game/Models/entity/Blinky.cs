@@ -9,12 +9,9 @@ public class Blinky : Enemy
 {
     public Blinky(MapObject[,] map, EnemyData data) : base(map, data)
     {
-        State = EnemyState.Alive;
-        IsLocked = false;
-        DoorPos = Map[data.DoorPosition[0], data.DoorPosition[1]].Tile.CentralPos;
     }
     
-
+    // Evaluate the goal's position only with the player position
     public override void EvaluateGoal(GameContext context)
     {
         if (!IsPossibleEvaluateGoal())
@@ -24,11 +21,5 @@ public class Blinky : Enemy
         
         Player player = context.Player;
         _pendingDirection = GoalManager.ProcessGoal(_direction, player.Tile.CentralPos, EvaluateObstacleOfPosition);
-    }
-
-    public override void Reset()
-    {
-        base.Reset();
-        IsLocked = false;
     }
 }

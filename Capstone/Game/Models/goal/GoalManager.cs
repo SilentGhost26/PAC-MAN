@@ -23,6 +23,10 @@ public class GoalManager : IGoal
         _nextDirection = reverseDirection;
     }
     
+    /**
+     * Calculate the distance of every direction to the goal.
+     * Return the direction that has the shorter distance
+     */
     public Direction ProcessGoal(Direction currentDirection, Vector2 goal, Func<int,int,bool> verifyObstacle)
     {
         Dictionary<Direction,double> possibleDirections = new();

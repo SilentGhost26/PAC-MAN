@@ -15,6 +15,7 @@
       "SpawnPosition" : [14,14],
       "Direction" : "left",
       "CanMove" : true,
+      "IsInHouse" : false,
       "Size": [30,30],
       "Speed" : 3,
       "DoorPosition" : [12,13]
@@ -25,6 +26,7 @@
       "SpawnPosition" : [14,14],
       "Direction" : "up",
       "CanMove" : false,
+      "IsInHouse" : true,
       "Size": [30,30],
       "Speed" : 3,
       "DoorPosition" : [12,13]
@@ -35,6 +37,7 @@
       "SpawnPosition" : [14,14],
       "Direction" : "down",
       "CanMove" : false,
+      "IsInHouse" : true,
       "Size": [30,30],
       "Speed" : 3,
       "DoorPosition" : [12,13]
@@ -45,6 +48,7 @@
         "SpawnPosition" : [14,14],
         "Direction": "up",
         "CanMove" : false,
+        "IsInHouse" : true,
         "Size": [30,30],
         "Speed" : 3,
         "DoorPosition" : [12,13]

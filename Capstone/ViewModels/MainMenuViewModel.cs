@@ -21,18 +21,27 @@ public partial class MainMenuViewModel : ViewModelBase
         SoundIcon = (StreamGeometry)sg!;
     }
     
+    /**
+     * Change to game view
+     */
     [RelayCommand]
     public void OnPlay()
     {
         _parent.CurrentPage = new GameViewModel(_parent, _sound);
     }
     
+    /**
+     * Change to the score view
+     */
     [RelayCommand]
     public void OnScores()
     {
         _parent.CurrentPage = new ScoreViewModel(_parent);
     }
 
+    /**
+     * Change the state of sound to off or on
+     */
     [RelayCommand]
     public void OnSound()
     {

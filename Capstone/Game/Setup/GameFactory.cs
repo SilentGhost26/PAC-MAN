@@ -12,6 +12,10 @@ namespace Capstone.Game.Setup;
 
 public static class GameFactory
 {
+    /**
+     * Build the game world
+     * return : a record of gameWorld
+     */
     public static GameWorld Build(LevelData data)
     {
         var map = new MapLoader().LoadMap(data.Map);

@@ -20,6 +20,7 @@ public class Point : ICollidable
 
     public Rect GetBounds() => new Rect(Tile.Pos.X, Tile.Pos.Y, Tile.Width, Tile.Height);
 
+    // Verify if the point has collided with another collidable object
     public bool CollidesWith(ICollidable collidable)
     {
         return GetBounds().Intersects(collidable.GetBounds());

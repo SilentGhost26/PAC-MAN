@@ -27,11 +27,72 @@ public class EnemyHandler
         Enemies = new List<Enemy>();
     }
 
+    // Add enemies to the enemy's list
     public void AddEnemy(Enemy enemy)
     {
         Enemies.Add(enemy);
     }
 
+    /**
+     * Evaluate the enemy's goal of every enemy based on the gameContext.
+     * gameContext : context of the game
+     */
+    public void EvaluateGoal(GameContext gameContext)
+    {
+        foreach (var enemy in Enemies)
+        {
+            enemy.EvaluateGoal(gameContext);
+        }
+    }
+
+    /**
+     * Set all enemies with the scared state
+     */
+    public void SetScared()
+    {
+        foreach (var enemy in Enemies)
+        {
+            if (enemy.State == EnemyState.Alive)
+            {
+                enemy.SpeedModifier = -1;
+                enemy.State = EnemyState.Scared;
+            }
+            _scaredTimeElapsed = 0;
+            _scaredActive = true;
+        }
+    }
+
+    /**
+     * Evaluate if some phantom has collided with the player
+     */
+    public void EvaluateEnemyCollision(Player player)
+    {
+        foreach (var enemy in Enemies)
+        {
+            if (enemy.CollidesWith(player))
+            {
+                EnemyCollided.Invoke(enemy);
+            }
+        }
+    }
+
+    /**
+     * Reset all enemies to their initial position and initial state
+     */
+    public void ResetEnemies()
+    {
+        _initialTimeElapsed = 0;
+        _lastTimeCalculated = 0;
+        foreach (var enemy in Enemies)
+        {
+            enemy.Reset();
+        }
+    }
+    
+    /**
+     * Update all enemies from the enemy's list
+     * deltaTime : Time interval since the last tick
+     */
     public void UpdateEnemies(float deltaTime)
     {
         EvaluateScaredMode(deltaTime);
@@ -42,6 +103,10 @@ public class EnemyHandler
         }
     }
 
+    /**
+     * Evaluate the time that the enemies has been scared to change that state
+     * deltaTime : Time interval since the last tick
+     */
     private void EvaluateScaredMode(float deltaTime)
     {
         if (!_scaredActive)
@@ -64,7 +129,11 @@ public class EnemyHandler
             });
         }
     }
-
+    
+    /**
+     * Evaluate the time elapsed when the game has started to release every phantom
+     * deltaTime : Time interval since the last tick
+     */
     private void EvaluateInitialTimeElapsed(float deltaTime)
     {
          if (Enemies.All(enemy => enemy.CanMove))
@@ -85,48 +154,5 @@ public class EnemyHandler
                  }
              }
          }
-    }
-
-    public void EvaluateGoal(GameContext gameContext)
-    {
-        foreach (var enemy in Enemies)
-        {
-            enemy.EvaluateGoal(gameContext);
-        }
-    }
-
-    public void SetScared()
-    {
-        foreach (var enemy in Enemies)
-        {
-            if (enemy.State == EnemyState.Alive)
-            {
-                enemy.SpeedModifier = -1;
-                enemy.State = EnemyState.Scared;
-            }
-            _scaredTimeElapsed = 0;
-            _scaredActive = true;
-        }
-    }
-
-    public void EvaluateEnemyCollision(Player player)
-    {
-        foreach (var enemy in Enemies)
-        {
-            if (enemy.CollidesWith(player))
-            {
-                EnemyCollided.Invoke(enemy);
-            }
-        }
-    }
-
-    public void ResetEnemies()
-    {
-        _initialTimeElapsed = 0;
-        _lastTimeCalculated = 0;
-        foreach (var enemy in Enemies)
-        {
-            enemy.Reset();
-        }
     }
 }
