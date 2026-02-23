@@ -7,7 +7,6 @@ namespace Capstone.Game.Setup;
 
 public record GameWorld(
     GameEngine              Engine,
-    GameContext             Context,
     List<MapObjectRender>   MapObjects,
     List<EntityRender>      Entities,
     List<PointRender>       Points

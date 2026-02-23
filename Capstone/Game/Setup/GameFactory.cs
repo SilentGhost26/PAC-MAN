@@ -41,6 +41,6 @@ public static class GameFactory
         entities.AddRange(enemyHandler.Enemies.Select(e => (EntityRender)new EnemyRender(e)));
         var points = pointList.Select(p => new PointRender(p)).ToList();
 
-        return new GameWorld(engine, context, mapObjects, entities, points);
+        return new GameWorld(engine, mapObjects, entities, points);
     }
 }

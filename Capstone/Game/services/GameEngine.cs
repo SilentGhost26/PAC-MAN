@@ -158,7 +158,6 @@ public class GameEngine
             {
                 PlayerDied?.Invoke();
             }
-            LivesChanged.Invoke(Lives);
         }
         else if (enemy.State == EnemyState.Scared)
         {

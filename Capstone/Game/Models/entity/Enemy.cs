@@ -13,6 +13,7 @@ namespace Capstone.Game.Models.entity;
 
 public abstract class Enemy : Entity, ICollidable
 {
+    private static readonly Random Random = new Random();
     protected readonly int[] InitialPosition;
     protected readonly int[] SpawnPosition;
     protected readonly bool DefaultMovementState;
@@ -57,7 +58,7 @@ public abstract class Enemy : Entity, ICollidable
         CanMove = DefaultMovementState;
         IsInHouse = DefaultInHouseState;
         var mapObjectWidht = Map[0, 0].Tile.Width;
-        var mapObjectHeight = Map[0, 0].Tile.Width;
+        var mapObjectHeight = Map[0, 0].Tile.Height;
         GoalManager = new GoalManager(Tile, mapObjectWidht, mapObjectHeight, _direction.Reverse());
         State = EnemyState.Alive;
         DoorPos = Map[data.DoorPosition[0], data.DoorPosition[1]].Tile.CentralPos;
@@ -137,7 +138,7 @@ public abstract class Enemy : Entity, ICollidable
         directions.Remove(_direction);
         directions.Remove(_direction.Reverse());
 
-        int randIndex = new Random().Next(directions.Count);
+        int randIndex = Random.Next(directions.Count);
         return directions[randIndex];
     }
 

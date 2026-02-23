@@ -44,9 +44,9 @@ public partial class GameViewModel : ViewModelBase
     
     private readonly MainWindowViewModel _parent;
     
-    public ObservableCollection<MapObjectRender> MapObjects { get; set; }
-    public ObservableCollection<PointRender> Points { get; set; }
-    public ObservableCollection<EntityRender> Entities { get; set; }
+    public ObservableCollection<MapObjectRender> MapObjects { get; private set; }
+    public ObservableCollection<PointRender> Points { get; private set; }
+    public ObservableCollection<EntityRender> Entities { get; private set; }
 
     public GameViewModel(MainWindowViewModel parent, bool sound)
     {
