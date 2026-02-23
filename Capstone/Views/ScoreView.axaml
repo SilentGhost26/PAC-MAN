@@ -23,7 +23,7 @@
                   MinColumnWidth="200"
                   FontFamily="RETROTECH"
                   FontWeight="Bold"
-                  MaxHeight="300" >
+                  MaxHeight="200">
             <DataGrid.Columns>
                 <DataGridTextColumn FontFamily="Arial" Header="SCORE" Binding="{Binding ScoreValue}"/>
                 <DataGridTextColumn FontFamily="Arial" Header="USERNAME" Binding="{Binding UserName}"/>

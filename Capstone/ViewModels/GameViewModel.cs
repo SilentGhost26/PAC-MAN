@@ -20,6 +20,14 @@ namespace Capstone.ViewModels;
 public partial class GameViewModel : ViewModelBase
 {
     private const int TimeBetweenFrames = 42;
+    private const string MainLevel = "level1.json";
+    private const string BackgroundMusicPath = "music.mp3";
+    private const string StartEffectPath = "start.mp3";
+    private const string EatEffectPath = "eat.mp3";
+    private const string DeathEffectPath = "death.mp3";
+    private const string GameOverEffectPath = "game-over.mp3";
+    private const string ExtraLifeEffectPath = "extra-life.mp3";
+    private const string WinEffectPath = "win.mp3";
 
     [ObservableProperty] private int _lives;
     [ObservableProperty] private int _score;
@@ -51,7 +59,7 @@ public partial class GameViewModel : ViewModelBase
     public GameViewModel(MainWindowViewModel parent, bool sound)
     {
         _parent = parent;
-        _levelData = LevelLoader.LoadLevelData("level1.json");
+        _levelData = LevelLoader.LoadLevelData(MainLevel);
         
         _mapLoader = new MapLoader();
         _audioService = AudioService.GetSoundHandler();
@@ -74,8 +82,8 @@ public partial class GameViewModel : ViewModelBase
         
         IsFirstMovement = true;
         
-        _audioService.PlayBackgroundMusic("music.mp3");
-        _audioService.PlaySoundEffect("start.mp3");
+        _audioService.PlayBackgroundMusic(BackgroundMusicPath);
+        _audioService.PlaySoundEffect(StartEffectPath);
         LoadHighestScore();
         Lives = _engine.Lives;
     }
@@ -89,7 +97,7 @@ public partial class GameViewModel : ViewModelBase
         _engine.LivesChanged += value => Lives = value;
         _engine.PointCreated += point => Points.Add(new PointRender(point));
         _engine.PointEaten += OnPointEaten;
-        _engine.ExtraLifeEarned += () => _audioService.PlaySoundEffect("extra-life.mp3");
+        _engine.ExtraLifeEarned += () => _audioService.PlaySoundEffect(ExtraLifeEffectPath);
         _engine.PlayerDied += OnPlayerDied;
         _engine.GameOverTriggered += OnGameOver;
         _engine.LevelCompleted += OnLevelCompleted;
@@ -102,7 +110,7 @@ public partial class GameViewModel : ViewModelBase
     private void OnPlayerDied()
     {
         _audioService.RestartBackgroundMusic();
-        _audioService.PlaySoundEffect("death.mp3");
+        _audioService.PlaySoundEffect(DeathEffectPath);
         ResetEntities();
     }
 
@@ -112,7 +120,7 @@ public partial class GameViewModel : ViewModelBase
     private void OnGameOver()
     {
         _audioService.StopBackgroundMusic();
-        _audioService.PlaySoundEffect("game-over.mp3");
+        _audioService.PlaySoundEffect(GameOverEffectPath);
         GameOver = true;
         ResetEntities();
     }
@@ -123,7 +131,7 @@ public partial class GameViewModel : ViewModelBase
     private void OnLevelCompleted()
     {
         _audioService.StopBackgroundMusic();
-        _audioService.PlaySoundEffect("win.mp3");
+        _audioService.PlaySoundEffect(WinEffectPath);
         CanGoToNextLevel = true;
         GameOver  = true;
         ResetEntities();
@@ -180,7 +188,7 @@ public partial class GameViewModel : ViewModelBase
      */
     private void OnPointEaten(Point point)
     {
-        _audioService.PlaySoundEffect("eat.mp3");
+        _audioService.PlaySoundEffect(EatEffectPath);
         var pointRender = Points.FirstOrDefault(p => p.Point == point);
 
         if (pointRender == null)
@@ -281,7 +289,7 @@ public partial class GameViewModel : ViewModelBase
 
         ResetEntities();
         _audioService.RestartBackgroundMusic();
-        _audioService.PlaySoundEffect("start.mp3");
+        _audioService.PlaySoundEffect(StartEffectPath);
     }
 
     /**
@@ -298,7 +306,7 @@ public partial class GameViewModel : ViewModelBase
         
         ResetEntities();
         _audioService.RestartBackgroundMusic();
-        _audioService.PlaySoundEffect("start.mp3");
+        _audioService.PlaySoundEffect(StartEffectPath);
     }
 
     /**
