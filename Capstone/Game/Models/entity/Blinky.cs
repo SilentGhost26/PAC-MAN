@@ -1,5 +1,4 @@
 using Capstone.Game.Data;
-using Capstone.Game.Models.enums;
 using Capstone.Game.Models.mapObjects;
 using Capstone.Game.Utils;
 

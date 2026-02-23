@@ -1,5 +1,4 @@
 using System;
-using Capstone.Game.Data;
 using Capstone.Game.Models;
 using Capstone.Game.Models.entity;
 using Capstone.Game.Models.enums;

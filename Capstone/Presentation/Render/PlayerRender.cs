@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using Capstone.Game.Models;
 using Capstone.Game.Models.entity;
 using Capstone.Presentation.Utils;
 
