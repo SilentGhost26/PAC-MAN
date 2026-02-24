@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using LibVLCSharp.Shared;
 
@@ -10,6 +12,7 @@ public class AudioService
     private readonly LibVLC _libVlc;
     private readonly MediaPlayer _background;
     private readonly MediaPlayer _effects;
+    private readonly Dictionary<string, Media> _sounds;
     
     private static AudioService? _handler;
 
@@ -31,6 +34,7 @@ public class AudioService
         _background = new MediaPlayer(_libVlc);
         _effects = new MediaPlayer(_libVlc);
         _currentBackground = string.Empty;
+        _sounds = new Dictionary<string, Media>();
     }
 
     /**
@@ -106,8 +110,22 @@ public class AudioService
         {
             return;
         }
-        var media = new Media(_libVlc, MusicPath + path);
-        _effects.Media = media;
-        _effects.Play();
+
+        Task.Run(() =>
+        {
+            var media = GetMedia(path);
+            _effects.Media = media;
+            _effects.Play();
+        });
+    }
+
+    private Media GetMedia(string path)
+    {
+        if (!_sounds.TryGetValue(path, out var media))
+        {
+            media = new Media(_libVlc, MusicPath + path);
+            _sounds[path] = media;
+        }
+        return media;
     }
 }
