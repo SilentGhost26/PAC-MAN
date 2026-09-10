@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "/77rK2dmDFs=",
+  "dgSpecHash": "z1nCr/NZQQY=",
   "success": true,
   "projectFilePath": "/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Capstone.csproj",
   "expectedPackageFiles": [
@@ -44,13 +44,28 @@
   ],
   "logs": [
     {
-      "code": "Undefined",
+      "code": "NU1903",
       "level": "Warning",
-      "message": "Problem reading the cache file /media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/obj/project.nuget.cache : The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. Path: $ | LineNumber: 0 | BytePositionInLine: 0.",
+      "message": "Package 'SQLitePCLRaw.lib.e_sqlite3' 2.1.11 has a known high severity vulnerability, https://github.com/advisories/GHSA-2m69-gcr7-jv3q",
       "projectPath": "/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Capstone.csproj",
       "warningLevel": 1,
       "filePath": "/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Capstone.csproj",
-      "targetGraphs": []
+      "libraryId": "SQLitePCLRaw.lib.e_sqlite3",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'Tmds.DBus.Protocol' 0.21.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-xrw6-gwf8-vvr9",
+      "projectPath": "/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Capstone.csproj",
+      "warningLevel": 1,
+      "filePath": "/media/luisb/NuevoVol/jala university/3. semester/module 1/programming 3/code/Capstone/Capstone/Capstone.csproj",
+      "libraryId": "Tmds.DBus.Protocol",
+      "targetGraphs": [
+        "net10.0"
+      ]
     }
   ]
 }

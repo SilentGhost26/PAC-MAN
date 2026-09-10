@@ -18,6 +18,10 @@ public class Point : ICollidable
         Type = type;
     }
 
+    /**
+     * Get the bounds of the collidable object
+     * return : the collidable
+     */
     public Rect GetBounds() => new Rect(Tile.Pos.X, Tile.Pos.Y, Tile.Width, Tile.Height);
 
     // Verify if the point has collided with another collidable object

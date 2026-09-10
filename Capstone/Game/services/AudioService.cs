@@ -122,7 +122,7 @@ public class AudioService
     private Media GetMedia(string path)
     {
         if (!_sounds.TryGetValue(path, out var media))
-        {
+        {   
             media = new Media(_libVlc, MusicPath + path);
             _sounds[path] = media;
         }
