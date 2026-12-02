@@ -4,6 +4,19 @@ This project is a Pac-Man–style desktop maze game built as a university capsto
 
 ![Gameplay showing the maze, ghosts, score, and remaining lives](docs/inGame.png)
 
+## Key features
+
+- [MVVM architecture with Avalonia UI](#how-mvvm-is-used).
+- [Four ghosts with distinct movement strategies](#movement-strategies).
+- [Configurable levels using JSON and CSV files](#level-creation).
+- [Local leaderboard with SQLite persistence](#scores-and-leaderboard).
+- [Event-driven gameplay](#how-mvvm-is-used) and [collision detection](#collisions-and-scoring).
+- [Power-ups](#using-power-ups), [scoring, and life management](#collisions-and-scoring).
+- [Background music, sound effects, and a main-menu sound toggle](#music-and-sound-effects).
+- [Pause, resume, restart, and exit controls](#pause-and-game-state).
+- [Replay the maze after clearing it and carry your score forward](#level-creation).
+- [Keyboard controls with queued turns](#running-the-game-and-controls).
+
 ## Technologies
 
 | Technology | Role |
@@ -81,11 +94,35 @@ Walls and the house door restrict movement through the maze. The door lets activ
 - **Pellets and fruit** add points and disappear when collected. Fruit can also award an extra life, up to two extra lives per run.
 - **Contact with a normal ghost** costs one life. If you have lives left, the characters return to their starting positions and you can keep playing. **If you lose your last life, you lose the game.** The current run ends and the Game Over menu appears.
 
+![Game Over menu with Save and Exit, Restart, and Exit options](docs/game%20over.png)
+
 ### Using power-ups
 
 Move over one of the four large pellets in the maze to activate a power-up. It awards 50 points and makes normal ghosts frightened for eight seconds. During that window, you can use the opening to clear nearby pellets safely or chase frightened ghosts for 200 points each. Collecting another power-up resets the eight-second timer. A ghost that has been eaten is harmless while returning to the house.
 
 ![Frightened blue ghosts and a fruit near the ghost house](docs/afraid.png)
+
+## Music and sound effects
+
+Background music plays during the game, and sound effects mark events such as collecting pellets, losing a life, earning an extra life, or clearing the maze. To turn both music and sound effects off or on before starting a game, select the speaker icon in the lower-right corner of the main menu.
+
+![Main menu with Play, Scores, and the sound toggle in the lower-right corner](docs/mainMenu.png)
+
+## Pause and game state
+
+Press **Esc** or select the menu button during play to pause the game. Movement, gameplay timers, and background music stop until you resume. Select **Return** or press **Esc** again to resume from where you paused. You can also select **Restart** to start a fresh run, **Save and Exit** to record your current score, or **Exit** to go back to the main menu.
+
+![Pause menu showing Return, Restart, Save and Exit, and Exit](docs/pause.png)
+
+## Scores and leaderboard
+
+Select **Save and Exit** from the pause or Game Over menu to save a positive score. Enter your name and select **Save**. The game stores your score, name, and date in a local SQLite database and returns you to the main menu.
+
+![Save Your Score dialog with the current score and a name field](docs/saveScore.png)
+
+Select **Scores** from the main menu to view up to five saved scores, ordered from highest to lowest. The leaderboard shows the player name and date alongside each score.
+
+![Leaderboard showing a saved score, player name, and date](docs/scores.png)
 
 ## Running the game and controls
 
@@ -105,6 +142,6 @@ dotnet run
 | **Arrow keys** | Request an up, down, left, or right turn. The player turns when the requested direction is open. |
 | **Menu button** | Open the pause menu during play. |
 
-From the Game Over menu, select **Save and Exit** to record your score under a player name, **Restart** to start a new run, or **Exit** to return to the main menu.
+## Author
 
-![Game Over menu with Save and Exit, Restart, and Exit options](docs/game%20over.png)
+Luis Barajas
