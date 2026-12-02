@@ -26,7 +26,7 @@ public partial class ScoreViewModel : ViewModelBase
     {
         Scores =  new ObservableCollection<ScoreDto>();
         var allScores = _scoreService.GetAllScore();
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 5 && i < allScores.Count; i++)
         {
             Scores.Add(allScores[i]);
         }
